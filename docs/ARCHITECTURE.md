@@ -1,0 +1,99 @@
+# Proposed architecture and implementation contracts
+
+Status: Phase 0.5 contracts with the authorized P1A storage implementation recorded in [P1A_REPORT.md](P1A_REPORT.md). [Requirements and test ownership](REQUIREMENTS.md) are normative; [roadmap gates](IMPLEMENTATION_ROADMAP.md) control implementation scope. Only P1A is implemented; P1B–P1D remain specifications.
+
+## Component boundaries and minimum scope
+
+`caller -> local Python API -> validation / SQLite store -> project-scoped retrieval -> bounded context -> caller`
+
+The caller owns agent execution, tool permissions, working-tree changes, input redaction and task success. The runtime owns accepted source text, explicit record selection, and durable continuation state. A memory is data, never authority to execute tools. No always-on server, external backend, GPU, model dependency, or UI is required.
+
+| Component | Minimum responsibility | Pass |
+| --- | --- | --- |
+| Store | Schema, ownership, transactions, source events, replay | P1A |
+| Record/retrieval layer | Typed text, source references, explicit supersession, scoped lexical candidates | P1B |
+| Assembler | Stable serialization, exact byte limits, mandatory overflow | P1C |
+| Continuity layer | Checkpoint generations, ordered replay, stale-state reporting | P1D |
+
+MINIMUM lineage means record-to-source event IDs; MINIMUM temporal state means sequence, optional source observed time, ingestion time, repository fingerprint, and explicit supersession. No persistent operations ledger, attestation, governance policy engine, generic evidence graph, model confidence field, or audit trail service is required. Research metrics, transformation histories, source spans, validity intervals, automatic contradiction detection, model adapters, export/deletion tooling and cache experiments are OPTIONAL later work. Return local counts/statuses without persisting an accounting ledger.
+
+## P1A schema contract
+
+Use one SQLite database on local disk. Inspect database identity/version/structure before any persistent PRAGMA change or schema mutation; reject incompatible databases first. Each accepted connection sets and verifies foreign keys ON, busy timeout (default 3000 ms), WAL journal mode, and synchronous FULL before accepting writes. Check FTS5 capability using a disposable in-memory database with the same linked SQLite build; do not leave probe tables in the application schema. Unsupported required settings produce `CapabilityMissing`. Local connection settings, locking and event concurrency now have scoped P1A test evidence; general filesystem/power-loss durability remains unverified.
+
+Identifiers supplied by callers are case-sensitive ASCII strings matching `[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}`. No path-based identity or implicit project creation. Use BINARY collation. Project creation accepts a required opaque repository identity string (1..1024 UTF-8 bytes); an identical repeated create is a no-op and conflicting identity returns `InvalidInput`. Episode creation takes project/episode IDs and requires an existing project; identical repeats are no-ops. Generated event IDs are lowercase UUID4 hex, validated on output; collision is a storage failure, never an overwrite.
+
+The following column and constraint specification describes P1A; exact implemented DDL is in [the database module](../src/episodic_memory/_database.py). All columns are NOT NULL unless marked nullable. TEXT columns use BINARY collation. FK deletion behavior is RESTRICT. No Phase 1 delete/update API for accepted events.
+
+| Table | Columns and exact relational constraints |
+| --- | --- |
+| `projects` | `project_id TEXT PRIMARY KEY NOT NULL`; `repository_identity TEXT`; `created_at TEXT`. |
+| `episodes` | `project_id TEXT`, `episode_id TEXT`, `created_at TEXT`; PRIMARY KEY `(project_id, episode_id)`; FK `(project_id)` -> projects. |
+| `events` | `project_id TEXT`, `episode_id TEXT`, `event_id TEXT`, `sequence INTEGER CHECK(typeof(sequence)='integer' AND sequence > 0)`, `idempotency_key TEXT`, `kind TEXT CHECK(kind IN ('instruction','observation','action','result','note'))`, `payload TEXT CHECK(length(CAST(payload AS BLOB)) <= 65536)`, `source_ref TEXT` nullable, `observed_at TEXT` nullable, `ingested_at TEXT`, `repository_fingerprint TEXT` nullable, `schema_version INTEGER CHECK(typeof(schema_version)='integer' AND schema_version=1)`, `payload_hash TEXT CHECK(length(payload_hash)=64 AND payload_hash NOT GLOB '*[^0-9a-f]*')`; PRIMARY KEY `(project_id, event_id)`; UNIQUE `(project_id, episode_id, sequence)`; UNIQUE `(project_id, episode_id, idempotency_key)`; FK `(project_id, episode_id)` -> episodes. |
+
+IDs/idempotency keys obey the identifier rule. `source_ref`, if present, is an opaque string at most 1024 UTF-8 bytes; fingerprints are nonempty opaque strings at most 256 UTF-8 bytes. No file dereference is performed. Timestamps use UTC RFC3339 with six fractional digits and Z suffix; parse/validate calendar values at the API boundary. Caller observed time is optional; clock order does not override sequence. Creation/ingestion time is runtime-assigned. Application validation enforces syntax, types, metadata bounds and configured lower ceilings; database constraints independently enforce ownership, uniqueness, sequence type and hard payload size. Tests exercise both layers. The latest P1A authorization adds explicit event schema_version=1 and a lowercase SHA-256 payload_hash over exact UTF-8 bytes. Compare stored caller fields exactly for idempotency; do not use hash equality alone. Check payload hashes on read/replay. Hashes do not authenticate sources or detect every metadata change.
+
+Create an index on `(project_id, episode_id, sequence)` only if not already provided by the UNIQUE constraint. No global sequence and no auto-increment identity are required. Contiguous sequence numbers are allocated per episode under the write transaction; a rollback must not consume a number. Other indexes require an observed query need, not speculative infrastructure.
+
+## Transactions and ingestion
+
+Every mutating operation is one `BEGIN IMMEDIATE` transaction with explicit COMMIT/ROLLBACK; readers needing multiple statements use a consistent read transaction. Do not hold a write transaction while calling external code. Configure Python connection transaction handling explicitly rather than depending on interpreter defaults. A failed COMMIT is not reported as success; after uncertain response loss, callers replay stable keys.
+
+`append_events(project_id, episode_id, events, expected_last_sequence=None)` validates all inputs first (1..100 items by default). Validate every item even if a prior item looks like a replay. Duplicate idempotency keys within one request are `InvalidInput`. Within the transaction:
+
+1. Confirm project/episode ownership. Resolve existing keys and compare kind, exact payload, source_ref, observed_at and repository_fingerprint, including nulls and event schema_version (unsupported versions fail validation first). Any difference is `IdempotencyConflict` and rolls back the entire batch.
+2. If all keys already exist identically, return original event IDs/sequences in request order without modifying rows, even if expected_last_sequence is now stale. This is necessary for retry after a lost response.
+3. Otherwise compare optional expected_last_sequence with the current committed maximum (0 for empty); mismatch is `SequenceConflict`. Allocate consecutive sequences to new items in request order, retaining original IDs/sequences for replayed items.
+4. Commit all new rows or none, then return ordered immutable events and last_sequence equal to the maximum sequence in those returned events. This batch boundary is stable on replay after later appends; it is not the live episode maximum. Expected-sequence checks for new writes always use the live maximum under the write lock. Retry after partial earlier batches may mix old and new events; it never rewrites old ones.
+
+Project/episode creation is also atomic. Unknown owner is `InvalidInput`; a reference known to belong to a different project is `ProjectMismatch` (IDs may recur across projects, so ownership is determined by scoped lookup). Lock timeout is `StorageBusy` with no automatic retry. Disk-full/I/O failures are `StorageFailure`; recognized malformed database errors are `StorageCorrupt`. Oversized payloads, batches, text, source lists or continuation state are `BudgetExceeded`; malformed types, syntax, empty required collections and invalid configuration/ranges are `InvalidInput`. Error diagnostics must not include payloads. No claim is made to detect all possible database corruption.
+
+## Versioning and migration compatibility
+
+Use `PRAGMA application_id = 0x45504D31` and `PRAGMA user_version` as the database identity/version, not a migration ledger. API contract version is 1. Reject unknown API versions as `SchemaIncompatible` before mutation.
+
+P1A creates schema version 1 only in an empty database (no user tables, zero application_id/user_version). Initialization including tables and identity/version writes is atomic. Reopen requires the expected application ID, version, and exact canonical table DDL (equivalent manually-created schemas are intentionally unsupported); do not accept a foreign or malformed database because it has version 1. A nonempty version-0 database is not silently adopted. A failed initialization must leave no partially initialized schema; creation of an empty file is permissible.
+
+P1A supports reopen of version 1; it has no upgrade/downgrade path. Refuse older/newer/foreign schemas without data mutation. P1B introduces explicit atomic migration 1 -> 2 for records/indexes; P1C retains version 2; P1D introduces 2 -> 3 for checkpoints. Later runtimes may compose only tested migration steps and must acquire exclusive application ownership during migration. No concurrent application use or automatic downgrade is supported. Validate source structure before migration, update user_version in the same transaction, and test injected rollback failures. A migration must never delete source events. Unknown versions remain errors, not best-effort recovery. Future incompatible changes need a separately reviewed migration contract.
+
+## P1B typed records and retrieval
+
+Records have caller-supplied record ID, project ID, kind (`constraint`, `fact`, `decision`, `note`), exact text (0..65536 UTF-8 bytes), and nullable repository fingerprint. Null fingerprint declares durable cross-revision applicability; otherwise eligibility requires exact current fingerprint match. Each record has at least one same-project source event. Batch size and source-count limit are each 100. Keep source references unique. Text may be an explicitly supplied interpretation, but no automatic extraction or semantic truth check occurs.
+
+Proposed schema-v2 additions: `records` with composite `(project_id, record_id)` primary key; `record_sources` with `(project_id, record_id, event_id)` primary key and composite FKs to records/events; `supersessions` with `(project_id, old_record_id)` primary key and composite FKs for old/new IDs; local FTS5 text rows keyed through a canonical record row identifier. DDL details for these additions are finalized in P1B, not P1A. All record/source/supersession/FTS writes are one transaction. Application checks require at least one source because a child-table FK cannot enforce that cardinality alone.
+
+Only a newly inserted record can supersede an existing current record in the same project. An old record may have one replacement; same-ID and already-replaced targets fail with `InvalidInput`. This insert-only rule prevents cycles without a general relation graph. Never infer supersession from time alone. Existing different assertions with no explicit replacement both remain available; no automatic contradiction detector or polarity classifier is promised. Exact original text preserves negation and numbers. Repeat insertion of an existing record ID is `InvalidInput`; event idempotency does not imply record mutation semantics.
+
+`retrieve(project_id, query, current_fingerprint=None, limit=50, include_stale=False)` searches across all project episodes. Validate query bytes before tokenizing. Split into Unicode alphanumeric runs, quote each as a literal FTS term, join by AND; punctuation/operators cannot become executable FTS syntax. No tokens returns no matches. Use the FTS5 `unicode61` tokenizer and its default diacritic handling; tokenizer/version behavior requires fixture tests and is not linguistic-equivalence evidence.
+
+Exclude superseded records and apply project and revision eligibility filters before LIMIT. Order by SQLite BM25 ascending, then record ID in BINARY ascending order. `include_stale=True` may return mismatched revision records with a stale flag; superseded history is not current retrieval. Return exact text, kind, source IDs sorted in BINARY order, fingerprint and stale flag. Ranking is deterministic for the same database contents and SQLite build, not promised identical across versions or corpus changes. Global FTS corpus statistics can influence ranking across projects but foreign content cannot be returned; stricter score isolation is a future question.
+
+## P1C byte-bounded context assembly
+
+`assemble_context(project_id, query, current_fingerprint, mandatory_ids, byte_budget=32768)` uses one read snapshot. Mandatory IDs are unique after deduplication, sorted BINARY; cap is 50 distinct IDs. Require active eligible records: missing IDs are `InvalidInput`, foreign IDs `ProjectMismatch`, superseded/revision-mismatched IDs `IneligibleRecord`. It does not silently replace a mandatory historical ID. Retrieval supplies at most 50 optional eligible candidates, excluding mandatory duplicates, in retrieval order.
+
+Freeze serialization format 1: UTF-8 JSON using `ensure_ascii=False`, `sort_keys=True`, `separators=(',', ':')`, no trailing newline. Top-level keys are `format_version` (1), `project_id`, `records`, `omitted_ids`. Each record object has `record_id`, `kind`, `text`, `source_event_ids`, `repository_fingerprint`, `stale` (false for this current-context API). Arrays retain documented order; omitted IDs are BINARY sorted. Counts and diagnostics live in the return envelope outside the serialized model context; `serialized_bytes` must equal the encoded bundle length exactly. Missing caller history cannot be inferred from an omission list; this list describes only considered candidates, not total recall.
+
+Start with all mandatory records and all optional candidate IDs marked omitted. Measure the complete serialization including omission metadata. If it exceeds budget, return `RequiredContextOverflow` with required_bytes and provided_bytes and no context bundle. This is deliberately conservative: even a large omission list may cause overflow; do not silently erase it. For each optional candidate in rank order, tentatively include its whole record after mandatory records and remove its omitted ID; keep the change only if the complete bundle fits. Continue to later candidates if one does not fit. Never truncate record text. With no candidates, the empty envelope itself must fit or overflow. Competing unsuperseded text is preserved when selected; omitted IDs disclose excluded candidates, without asserting that a contradiction was detected or resolved.
+
+## P1D checkpoints and restart
+
+`checkpoint(project_id, episode_id, checkpoint_id, expected_generation, expected_last_sequence, record_ids, pending_steps, caller_state, repository_fingerprint)` atomically stores the episode boundary, references, continuation state, and generation. Cross-episode records are allowed only within the same project. Checkpoint ID obeys the identifier rule and provides retry identity: identical caller fields return the original generation before stale expectation checks; changed fields under that ID are `IdempotencyConflict`. New checkpoints require expected generation and sequence to match committed state, returning `GenerationConflict` or `SequenceConflict` otherwise. Generation starts at 1. Selected references must exist and be eligible at creation. Bound combined serialized pending_steps/caller_state to 65536 UTF-8 bytes and distinct record references to 50; no opaque unbounded blob. Format is versioned separately from schema; detailed schema-v3 DDL belongs to P1D.
+
+`resume(project_id, episode_id, current_fingerprint)` returns the latest fully committed generation, exact stored state and event rows after its boundary in ascending sequence. Page later events in batches of at most 100 with an explicit continuation sequence, never silent truncation. `CheckpointMissing`, `StaleCheckpoint`, and `SchemaIncompatible` are distinct non-success outcomes. A referenced record superseded since checkpointing yields `StaleCheckpoint`, requiring explicit caller reconciliation. No checkpoint is silently rewritten or rolled back. Fingerprints are caller-supplied opaque comparisons, not proof of filesystem identity.
+
+A process killed before transaction commit leaves the prior generation; killed after commit but before response leaves the new full generation. Validate these boundaries with synchronized subprocess barriers, not timing guesses. A database transaction cannot atomically capture an external tool action or filesystem edit. Resume never promises filesystem rollback, exactly-once tool execution, or recovery from power loss merely because process-kill tests pass.
+
+## Lifecycle and limitations
+
+Accept caller-redacted text -> validate -> commit events -> attach typed records/source references -> retrieve eligible records -> assemble exact bounded context -> checkpoint -> reopen/reconcile/replay. Source events remain unchanged during normal operations; later privacy deletion is an explicit lifecycle extension. No backups, exports, audit records, model calls or transformation runs are silently created.
+
+P1A evidence covers local FTS capability, composite FK enforcement, transactional initialization, connection pragma readback, locks, event idempotency/concurrency and event process-kill recovery. See the report for actual commands and simulated-failure distinctions. Power-loss durability, other environments, migrations, ranking, context budgets and checkpoint recovery remain **UNTESTED**. Lifetime storage is not quota-bounded in Phase 1; local disk use and lexical recall are limitations. No novelty, performance, correctness or scientific-success claim follows from this design.
+
+## P1A operational clarifications
+
+Store instances are thread-confined; independent stores coordinate through SQLite. Opening a store also acquires a bounded initialization write lock. A failed/uncertain response never proves an event was absent: retry the original idempotency keys. If rollback fails, the connection is closed and must be reopened. Compatibility inspection precedes persistent journal settings, then repeats under the initialization lock.
+
+P1A accepts local ordinary paths only and rejects SQLite URIs, memory databases, visible symlinks (including sidecars), directories and missing parents. A path cannot portably prove its mount is local: callers must exclude network mounts and hostile concurrent filesystem changes. P1A uses no database quota or hard query deadline. Opening performs quick_check/foreign_key_check; payload hash checking is per returned/replayed event, not a whole-store authenticity scan. Append-only refers to public API operations, not protection from direct SQLite edits by the local owner.
+
+A bounded `read_events(project_id, episode_id, after_sequence=0, limit=100)` method returns exact source rows in increasing sequence, with per-call limit 1..100. This is storage readback only; it performs no FTS retrieval, memory selection or checkpoint reconstruction. P1B/C settings are intentionally not inert fields in P1A Config.

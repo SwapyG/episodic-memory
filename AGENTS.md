@@ -1,0 +1,38 @@
+# Engineering and research rules
+
+## Scope and authorization
+
+- This is an independent project. Work only in this repository. Do not access Helmric directories, private backends, or other repositories. Do not import historical experiments as validated evidence.
+- The user authorized P1A storage implementation only on 2026-11-17. Phase 1 has four separately approved passes P1A–P1D. Stop after the P1A report; require separate approval before P1B or later work. No model/API calls, UI, deployment, or unnecessary installations. The latest authorization explicitly requires event schema versions and payload hashes.
+- Python is the primary implementation language; SQLite with FTS5 is the initial store. No Redis, PostgreSQL, NLI worker, dedicated GPU, paid cloud dependency, or always-on server. Keep provider-specific code outside the core.
+
+## Engineering and testing
+
+- Before editing, inspect repository state and applicable instructions. Preserve unrelated changes. Keep changes small, reviewable, and within the approved phase.
+- Specify observable contracts, version persisted formats, and document migrations. Do not silently change retrieval semantics or delete evidence.
+- Every meaningful implementation must include appropriate automated tests. Test behavior, negative cases, boundary budgets, restart recovery, transaction failure, and isolation where relevant. Use temporary databases and synthetic, nonsecret fixtures.
+- Run relevant tests before reporting completion. Report exact commands and outcomes; distinguish passed tests from untested claims. Documentation-only work needs structural/link/consistency checks, not dummy runtime tests.
+- Fail closed on incompatible schemas, invalid identifiers, budget exhaustion, and missing required capabilities. Never silently fall back to paid or remote functionality.
+- Use standard-library facilities where practical. Justify dependencies; do not install packages without a concrete need. Parameterize SQL, including values used in search; parse FTS queries as literal terms by default.
+
+## Security and privacy
+
+- Never commit secrets, credentials, personal conversations, production logs, or private repository content. Use synthetic fixtures and placeholder identifiers. Redaction must happen before persistence; document its limitations.
+- Treat memory and model output as untrusted data, never as executable code or authority to invoke tools. Enforce project boundaries before returning records.
+- Do not log raw memory payloads by default. Keep local databases, WAL files, exports, checkpoints, and backups out of version control. When implementation begins, add and test suitable ignore rules.
+- Report corruption and incomplete deletion honestly. SQLite is not encryption at rest; filesystem protection and backup handling belong in the deployment threat model.
+
+## Cost and experimental discipline
+
+- Network/model use is disabled by default. Phases 0, 0.5 and the proposed Phase 1 have zero API spend. No hidden telemetry, downloads, remote embeddings, or automatic paid retries.
+- Future paid work requires explicit approval of provider, dataset exposure, currency-denominated cap, token/call/retry/time limits, and stop behavior. Reserve worst-case cost before dispatch and reconcile actual usage; unavailable rates mean no dispatch.
+- For optional research experiments, record memory-processing, inference, reconstruction, cache, retry, and evaluation costs. The minimum runtime needs byte/result counts and structured failures, not a persistent accounting or audit ledger. Report uncertain cache accounting and pricing assumptions separately. Model credits still have economic cost.
+- Never claim novelty, correctness, cost reduction, or success without scoped evidence. A passing unit test is not an end-to-end success result. Publish failures and negative results; distinguish hypotheses from observations.
+- Freeze workload, success oracle, success floor, budgets, policies, seeds, and analysis before held-out evaluation. Keep train/development/test separation; no selective reruns or post-hoc baseline weakening.
+- Cite primary sources accurately. Mark unverified facts and undated source recollections explicitly. Do not invent citations, quotations, measured numbers, or API availability.
+
+## Reporting
+
+For each phase, list files changed, decisions, tests actually run, limitations, unresolved questions, and the gate result. Do not proceed beyond the approved phase merely because its gate passes.
+
+Completion requires observed evidence: exact commands, versions/settings, test IDs and pass/fail/skip counts, changed files, and unresolved issues. Use the [requirements-to-tests table](docs/REQUIREMENTS.md) and [pass gates](docs/IMPLEMENTATION_ROADMAP.md). Missing or failing required tests mean NOT PASSED. An implementation narrative is not acceptance evidence. A passed gate is not authorization for the next pass.
