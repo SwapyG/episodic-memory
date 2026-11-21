@@ -2,7 +2,7 @@
 
 ## Status and registration
 
-This is a protocol, not an executed benchmark. Phases 0 and 0.5 run no agents, model APIs, or paid services. The Phase 1 scenario below is mandatory correctness testing; all research evaluation infrastructure is optional later work. Phase 2 will first validate the harness with deterministic scripted agents; scripted results validate mechanics only and cannot establish LLM task-success improvements.
+This is the broader research protocol, not an executed comparative campaign. Phase 2A now supplies a narrower [offline harness specification](P2A_BENCHMARK_SPEC.md), [metrics](P2A_ORACLE_AND_METRICS.md) and [four frozen baselines](P2A_BASELINES.md). Its small smoke checks do not execute agents or validate the scientific hypotheses. Phases 0 and 0.5 run no agents, model APIs, or paid services. The Phase 1 scenario below is mandatory correctness testing; all research evaluation infrastructure is optional later work. Phase 2 will first validate the harness with deterministic scripted agents; scripted results validate mechanics only and cannot establish LLM task-success improvements.
 
 Before confirmatory trials, freeze a manifest containing workload and oracle versions/hashes, task-family splits, model and tokenizer versions (if used), policy parameters, prompts, seeds, context limits, allowed tools, resource limits, cache regimes, repetition count, tau, noninferiority margin delta, pricing assumptions, and analysis plan. Select tau and delta with the intended user; absent values make a feasibility claim invalid. Use a disjoint pilot to estimate sample size for a declared minimum effect and power; do not choose sample size by watching significance. Publish deviations.
 

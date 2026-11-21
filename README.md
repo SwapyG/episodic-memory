@@ -2,7 +2,7 @@
 
 An independent, local-first, model-agnostic research project investigating how coding agents can retain task-critical information across sessions at lower total cost per successful task, subject to an acceptable task-success rate.
 
-**Status: P1D durable checkpoints and bounded recovery implemented.** Local gate evidence and limitations are in [P1D_REPORT.md](docs/P1D_REPORT.md), following [P1C_REPORT.md](docs/P1C_REPORT.md), [P1B_REPORT.md](docs/P1B_REPORT.md) and [P1A_REPORT.md](docs/P1A_REPORT.md). The offline benchmark phase requires separate approval. No agent, model integration or task-success improvement is claimed.
+**Status: P2A offline benchmark harness and frozen B0–B3 baselines implemented.** Evidence is in [P2A_REPORT.md](docs/P2A_REPORT.md). All 133 P1A–P1D tests and runtime code remain unchanged. Only small train/dev smoke checks are authorized; held-out execution and P2B require separate approval. No agent task-success or cost-improvement claim is made.
 
 The proposed runtime uses Python and SQLite with FTS, runs on demand, and requires no server, GPU, paid service, or private backend. Phase 0 uses no API calls. Future optional model experiments require explicit budgets and approval; the core remains provider-independent.
 
@@ -103,3 +103,15 @@ with CheckpointStore("records.db") as store:
 Checkpoints append generations atomically. Identical ID retries return the original generation; changed fields conflict. Combined JSON continuation state is capped at 65536 bytes, selected records at 50 distinct IDs. Resume validates the latest checkpoint and current references; stale/corrupt state fails explicitly with no silent fallback. Later events arrive in pages of at most 100; follow `next_cursor` until None, using the same project/episode/fingerprint. Pages share a fixed replay upper bound; a newer checkpoint between pages raises GenerationConflict.
 
 SHA-256 detects tested accidental changes but does not authenticate the database or restore deleted history. Caller fingerprints are opaque comparisons, not a filesystem snapshot. Recovery does not restore external files or make tool actions exactly once. See [architecture](docs/ARCHITECTURE.md) for format/limits and [P1D_REPORT.md](docs/P1D_REPORT.md) for actual process-kill evidence. Local checkpoint/resume measurements: `PYTHONPATH=src python3 tests/measure_checkpoints.py`.
+
+The offline harness is a separate package, `episodic_bench`, with no added dependencies. See the [benchmark specification](docs/P2A_BENCHMARK_SPEC.md), [metrics](docs/P2A_ORACLE_AND_METRICS.md) and [baseline definitions](docs/P2A_BASELINES.md). To run a small development smoke check from this repository without installing:
+
+```sh
+mkdir -p .local/p2a-example
+PYTHONPATH=src python3 -m episodic_bench generate --out .local/p2a-example/manifest.json
+PYTHONPATH=src python3 -m episodic_bench validate --manifest .local/p2a-example/manifest.json
+PYTHONPATH=src python3 -m episodic_bench run --manifest .local/p2a-example/manifest.json --out .local/p2a-example/smoke --cases negation-8 --baselines B0,B1,B2,B3
+PYTHONPATH=src python3 -m episodic_bench score --manifest .local/p2a-example/manifest.json --results .local/p2a-example/smoke/results.json --out .local/p2a-example/rescore.json
+```
+
+Choose a fresh output path for every run. The runner exports JSON, CSV, a Markdown summary, separate latency observations and a completion hash manifest. It rejects held-out cases, unapproved configurations, changed frozen content and silent output overwrites. Null evidence metrics remain undefined; agent task success is always NOT_MEASURED. No full comparative campaign is performed by these commands.

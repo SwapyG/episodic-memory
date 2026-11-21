@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-Phase 0 was conditionally accepted. Phase 0.5 authorized documentation finalization only. The user subsequently authorized P1A storage implementation on 2026-11-17; [P1A_REPORT.md](P1A_REPORT.md) records its evidence. The user subsequently authorized P1B on 2026-11-18; [P1B_REPORT.md](P1B_REPORT.md) records that pass. The user subsequently authorized P1C on 2026-11-18; [P1C_REPORT.md](P1C_REPORT.md) records that pass. The user subsequently authorized P1D; [P1D_REPORT.md](P1D_REPORT.md) records that pass. No subsequent offline benchmark phase or paid experiment is authorized. Passing a gate is observed evidence for a bounded scope, not permission to begin another pass. Each pass stops after its report; subsequent work requires separate approval.
+Phase 0 was conditionally accepted. Phase 0.5 authorized documentation finalization only. The user subsequently authorized P1A storage implementation on 2026-11-17; [P1A_REPORT.md](P1A_REPORT.md) records its evidence. The user subsequently authorized P1B on 2026-11-18; [P1B_REPORT.md](P1B_REPORT.md) records that pass. The user subsequently authorized P1C on 2026-11-18; [P1C_REPORT.md](P1C_REPORT.md) records that pass. The user subsequently authorized P1D; [P1D_REPORT.md](P1D_REPORT.md) records that pass. Phase 2A offline harness and small smoke checks were subsequently authorized on 2026-11-21. No P2B/full campaign or paid experiment is authorized. Passing a gate is observed evidence for a bounded scope, not permission to begin another pass. Each pass stops after its report; subsequent work requires separate approval.
 
 ## Historical Phase 0.5 — readiness review
 
@@ -131,3 +131,7 @@ git status --short
 ```
 
 All project documents are currently untracked, so `git diff --check` alone cannot validate their whitespace; the Python check reads every document directly. A passing traceability check validates the specification's structure, not the behavior of future tests. No runtime implementation tests existed at that historical gate. Disk/WAL, migrations, concurrency, failure injection and crash recovery were not executed in Phase 0.5.
+
+## Phase 2A — frozen offline harness
+
+The latest authorization limits this pass to synthetic manifest generation/validation, B0–B3 baseline adapters, exact independent evidence scoring, bounded train/dev smoke execution and export. It does not implement the broader Phase 2 retention/deletion or scripted-agent work. Gates E01–E04 cover oracle/split integrity, policy contracts, scorer mutations and artifacts/offline regressions. Evidence and readiness are in [P2A_REPORT.md](P2A_REPORT.md). The [protocol lock](../benchmarks/protocol.json) binds code/specification/dataset hashes. Stop before P2B; do not evaluate held-out outcomes without separate approval.
