@@ -3,6 +3,7 @@
 from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path
+from typing import Self
 import sqlite3
 from uuid import uuid4
 
@@ -62,14 +63,18 @@ class Store:
                 str(target), isolation_level=None, timeout=config.busy_timeout_ms / 1000
             )
             try:
-                db.initialize(connection, config.busy_timeout_ms)
+                self._initialize(connection, config.busy_timeout_ms)
             except BaseException:
                 connection.close()
                 raise
         self._connection = connection
         self._closed = False
 
-    def __enter__(self) -> 'Store':
+    @staticmethod
+    def _initialize(connection: sqlite3.Connection, timeout_ms: int) -> None:
+        db.initialize(connection, timeout_ms)
+
+    def __enter__(self) -> Self:
         self._check_open()
         return self
 

@@ -125,8 +125,8 @@ def schema_state(connection: sqlite3.Connection) -> bool:
     return False
 
 
-def initialize(connection: sqlite3.Connection, timeout_ms: int) -> None:
-    schema_state(connection)  # Reject foreign DB before persistent journal changes.
+def configure(connection: sqlite3.Connection, timeout_ms: int) -> None:
+    """Apply required settings only after the caller has validated schema identity."""
     connection.execute('PRAGMA foreign_keys=ON')
     connection.execute(f'PRAGMA busy_timeout={timeout_ms}')  # Validated integer only.
     mode = connection.execute('PRAGMA journal_mode=WAL').fetchone()[0]
@@ -136,6 +136,11 @@ def initialize(connection: sqlite3.Connection, timeout_ms: int) -> None:
             or connection.execute('PRAGMA synchronous').fetchone()[0] != 2
             or connection.execute('PRAGMA busy_timeout').fetchone()[0] != timeout_ms):
         raise CapabilityMissing('required SQLite connection settings unavailable')
+
+
+def initialize(connection: sqlite3.Connection, timeout_ms: int) -> None:
+    schema_state(connection)  # Reject foreign DB before persistent journal changes.
+    configure(connection, timeout_ms)
     with transaction(connection):
         # Recheck after acquiring write lock: another opener may have initialized.
         if schema_state(connection):

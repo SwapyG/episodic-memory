@@ -3,7 +3,7 @@
 ## Scope and authorization
 
 - This is an independent project. Work only in this repository. Do not access Helmric directories, private backends, or other repositories. Do not import historical experiments as validated evidence.
-- The user authorized P1A storage implementation only on 2026-11-17. Phase 1 has four separately approved passes P1A–P1D. Stop after the P1A report; require separate approval before P1B or later work. No model/API calls, UI, deployment, or unnecessary installations. The latest authorization explicitly requires event schema versions and payload hashes.
+- The user authorized P1A on 2026-11-17 and P1B structured records/retrieval followed by P1C deterministic context assembly and P1D durable checkpoints/recovery on 2026-11-18. Phase 1 has four separately approved passes P1A–P1D. Stop after the P1D report; require separate approval before offline benchmark work or any later phase. Preserve all 101 P1A/P1B/P1C tests unchanged. Do not silently upgrade existing databases. No model/API calls, UI, deployment, or unnecessary installations. P1A requires event schema versions and payload hashes; P1B adds explicit record metadata/source spans and FTS5 retrieval, with no inference of truth. P1C composes schema-2 records in one read snapshot, uses exact UTF-8 budgets. P1D adds schema-3 CheckpointStore with explicit-only upgrades, bounded JSON continuation state and synchronized process-recovery tests. It does not execute agents, restore external files, or run research benchmarks.
 - Python is the primary implementation language; SQLite with FTS5 is the initial store. No Redis, PostgreSQL, NLI worker, dedicated GPU, paid cloud dependency, or always-on server. Keep provider-specific code outside the core.
 
 ## Engineering and testing

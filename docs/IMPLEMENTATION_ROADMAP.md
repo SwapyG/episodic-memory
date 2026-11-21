@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-Phase 0 was conditionally accepted. Phase 0.5 authorized documentation finalization only. The user subsequently authorized P1A storage implementation on 2026-11-17; [P1A_REPORT.md](P1A_REPORT.md) records its evidence. No P1B+ work is authorized. Passing a gate is observed evidence for a bounded scope, not permission to begin another pass. Each pass stops after its report; subsequent work requires separate approval.
+Phase 0 was conditionally accepted. Phase 0.5 authorized documentation finalization only. The user subsequently authorized P1A storage implementation on 2026-11-17; [P1A_REPORT.md](P1A_REPORT.md) records its evidence. The user subsequently authorized P1B on 2026-11-18; [P1B_REPORT.md](P1B_REPORT.md) records that pass. The user subsequently authorized P1C on 2026-11-18; [P1C_REPORT.md](P1C_REPORT.md) records that pass. The user subsequently authorized P1D; [P1D_REPORT.md](P1D_REPORT.md) records that pass. No subsequent offline benchmark phase or paid experiment is authorized. Passing a gate is observed evidence for a bounded scope, not permission to begin another pass. Each pass stops after its report; subsequent work requires separate approval.
 
 ## Historical Phase 0.5 — readiness review
 
@@ -28,15 +28,15 @@ P1A is incomplete if any required acceptance test fails, is missing, or is skipp
 
 ### P1B — typed records, source references and scoped FTS5
 
-Implement explicit records, source ownership, insert-only supersession, repository eligibility and literal-term retrieval. Schema version 2 is a tested migration from version 1. Preserve exact negation/numbers without model interpretation. Acceptance: B01–B06 pass and A01–A08 remain passing. Validate atomic record/source/index writes, deterministic ranking, filtering before limits, exact query/result boundaries and cross-project isolation. Stop after reporting evidence; do not implement assembly.
+Implement explicit records, source ownership, insert-only supersession, repository eligibility and literal-term retrieval. RecordStore uses schema version 2; upgrading version 1 requires an explicit, tested call and never happens on ordinary open. The latest authorization adds caller-declared categories/polarity/state and source spans. Preserve exact negation/numbers without model interpretation. Acceptance: B01–B06 pass and A01–A08 remain passing. Validate atomic record/source/index writes, deterministic ranking, filtering before limits, exact query/result boundaries and cross-project isolation. Stop after reporting evidence; do not implement assembly.
 
 ### P1C — deterministic byte-bounded context assembly
 
-Implement serialization format 1, mandatory-ID handling, optional packing, exact byte counts and explicit mandatory overflow. No schema change. Acceptance: C01–C04 and all earlier tests pass, including repeat-byte equality, default/overridden budgets, UTF-8 and metadata overhead, and no usable output on overflow. Stop after reporting evidence; do not implement checkpoints.
+Implemented serialization format 1, mandatory-ID handling, optional packing, exact byte counts and explicit mandatory overflow; observed evidence is in [P1C_REPORT.md](P1C_REPORT.md). No schema change. Acceptance: C01–C04 and all earlier tests pass, including repeat-byte equality, default/overridden budgets, UTF-8 and metadata overhead, and no usable output on overflow. Stop after reporting evidence; do not implement checkpoints.
 
 ### P1D — checkpoints, restart recovery and crash boundaries
 
-Implement schema version 3 with tested migration, checkpoint retry identity/generations, bounded continuation state and explicit stale/missing outcomes. Acceptance: D01–D05 and all earlier tests pass; synchronized process termination covers before/during/after commit; the [deterministic acceptance scenario](BENCHMARK_PROTOCOL.md) asserts exact source text after restart, numeric supersession, isolation and overflow. Process-kill tests do not certify power-loss durability. Stop after reporting evidence.
+Implemented schema version 3 with tested migration, checkpoint retry identity/generations, bounded continuation state and explicit stale/missing outcomes; see [P1D_REPORT.md](P1D_REPORT.md) for observed evidence. Acceptance: D01–D05 and all earlier tests pass; synchronized process termination covers before/during/after commit; the [deterministic acceptance scenario](BENCHMARK_PROTOCOL.md) asserts exact source text after restart, numeric supersession, isolation and overflow. Process-kill tests do not certify power-loss durability. Stop after reporting evidence.
 
 ## Mandatory completion report for every pass
 
