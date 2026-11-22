@@ -2,7 +2,7 @@
 
 An independent, local-first, model-agnostic research project investigating how coding agents can retain task-critical information across sessions at lower total cost per successful task, subject to an acceptable task-success rate.
 
-**Status: P2A offline benchmark harness and frozen B0–B3 baselines implemented.** Evidence is in [P2A_REPORT.md](docs/P2A_REPORT.md). All 133 P1A–P1D tests and runtime code remain unchanged. Only small train/dev smoke checks are authorized; held-out execution and P2B require separate approval. No agent task-success or cost-improvement claim is made.
+**Status: P2A offline benchmark harness and frozen B0–B3 baselines implemented.** Evidence is in [P2A_REPORT.md](docs/P2A_REPORT.md). All 133 P1A–P1D tests and runtime code remain unchanged. P2B controlled offline evaluation is now authorized under the separate [campaign plan](docs/P2B_CAMPAIGN.md). The original P2A smoke CLI remains guarded. No agent task-success or cost-improvement claim is made.
 
 The proposed runtime uses Python and SQLite with FTS, runs on demand, and requires no server, GPU, paid service, or private backend. Phase 0 uses no API calls. Future optional model experiments require explicit budgets and approval; the core remains provider-independent.
 
@@ -115,3 +115,5 @@ PYTHONPATH=src python3 -m episodic_bench score --manifest .local/p2a-example/man
 ```
 
 Choose a fresh output path for every run. The runner exports JSON, CSV, a Markdown summary, separate latency observations and a completion hash manifest. It rejects held-out cases, unapproved configurations, changed frozen content and silent output overwrites. Null evidence metrics remain undefined; agent task success is always NOT_MEASURED. No full comparative campaign is performed by these commands.
+
+The P2B extension uses `python -m episodic_bench.campaign audit|run|verify --manifest PATH --out DIRECTORY`. Audit needs no output directory; run requires a new directory and verify requires a completed run. It accepts only the existing frozen 32-case dataset, all four baselines, two repetitions and seed 0. The [campaign registration](benchmarks/p2b_campaign.json) binds its code and analysis plan before held-out execution.

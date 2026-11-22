@@ -135,3 +135,7 @@ All project documents are currently untracked, so `git diff --check` alone canno
 ## Phase 2A — frozen offline harness
 
 The latest authorization limits this pass to synthetic manifest generation/validation, B0–B3 baseline adapters, exact independent evidence scoring, bounded train/dev smoke execution and export. It does not implement the broader Phase 2 retention/deletion or scripted-agent work. Gates E01–E04 cover oracle/split integrity, policy contracts, scorer mutations and artifacts/offline regressions. Evidence and readiness are in [P2A_REPORT.md](P2A_REPORT.md). The [protocol lock](../benchmarks/protocol.json) binds code/specification/dataset hashes. Stop before P2B; do not evaluate held-out outcomes without separate approval.
+
+## Phase 2B — controlled offline evaluation
+
+Separately authorized: run the existing frozen 32 cases with unchanged B0–B3 policies and scoring using the [campaign plan](P2B_CAMPAIGN.md). F01 tests cover the explicit extension, original guards, frozen file preservation, complete coverage, independent rescoring, artifact integrity, paired/common-applicability analysis and timing validation. Gate evidence also requires two independent complete runs, identical deterministic outcomes and verified completion manifests. Stop before improved-policy development, expanded datasets or model experiments.
