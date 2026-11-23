@@ -2,7 +2,7 @@
 
 An independent, local-first, model-agnostic research project investigating how coding agents can retain task-critical information across sessions at lower total cost per successful task, subject to an acceptable task-success rate.
 
-**Status: P2A offline benchmark harness and frozen B0–B3 baselines implemented.** Evidence is in [P2A_REPORT.md](docs/P2A_REPORT.md). All 133 P1A–P1D tests and runtime code remain unchanged. P2B controlled offline evaluation is now authorized under the separate [campaign plan](docs/P2B_CAMPAIGN.md). The original P2A smoke CLI remains guarded. No agent task-success or cost-improvement claim is made.
+**Status: P2B controlled offline evaluation completed locally.** Evidence, negative findings and verification are in [P2B_REPORT.md](docs/P2B_REPORT.md), with [per-case observations](docs/P2B_CASE_RESULTS.md). The 32-case campaign reproduced identical deterministic results; all 172 tests passed, including the unchanged 159-test baseline. Frozen P2A policies and its smoke CLI remain unchanged. Agent task success and inference economics are not measured. Work stops here pending separate authorization.
 
 The proposed runtime uses Python and SQLite with FTS, runs on demand, and requires no server, GPU, paid service, or private backend. Phase 0 uses no API calls. Future optional model experiments require explicit budgets and approval; the core remains provider-independent.
 

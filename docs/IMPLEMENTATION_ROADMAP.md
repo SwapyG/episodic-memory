@@ -139,3 +139,5 @@ The latest authorization limits this pass to synthetic manifest generation/valid
 ## Phase 2B — controlled offline evaluation
 
 Separately authorized: run the existing frozen 32 cases with unchanged B0–B3 policies and scoring using the [campaign plan](P2B_CAMPAIGN.md). F01 tests cover the explicit extension, original guards, frozen file preservation, complete coverage, independent rescoring, artifact integrity, paired/common-applicability analysis and timing validation. Gate evidence also requires two independent complete runs, identical deterministic outcomes and verified completion manifests. Stop before improved-policy development, expanded datasets or model experiments.
+
+Observed P2B gate: 172 tests passed, two independently reproduced 128-row campaigns, verified rescoring and completion hashes. See [P2B_REPORT.md](P2B_REPORT.md) for exact commands, denominators and limitations. This completion does not authorize the next phase.
