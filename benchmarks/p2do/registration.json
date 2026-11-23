@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "phase": "P2D-O",
+  "files": {
+    "benchmarks/p2do/corpus.json": "839786d2eb8a93a7ddbbf126420b03bbd8e8a6f4f235236f63056f9fdfa47cc2",
+    "docs/P2D_O_COST_MODEL.md": "dd0653f10c379b10da3718553e0dab1498f46cd82250e2de616c417490e45348",
+    "docs/P2D_O_ORACLES.md": "01f26f8a1474b213ea14d7af944149c71577109c309eb631ed361f370425867c",
+    "docs/P2D_O_PROTOCOL.md": "31902f9ddb00279fd0a2cb5be2f922e96ada3fb2d983facbf80197a601cbf797",
+    "docs/P2D_O_WORKLOADS.md": "f087a2be475133e08c088ca5b542e816bc3f64c5e75f4bd67680b944f7d0ccb8",
+    "src/episodic_coding/__init__.py": "c2a3981b477c5d61d02a56dcc99754f7ec845d025bccbd8a62ba76e560f1f65a",
+    "src/episodic_coding/__main__.py": "897b4041fa26e0c3cf5ccedbfcc141ae45ceb1c1e49d60414393c1342c28fc31",
+    "src/episodic_coding/corpus.py": "85dc64af81c26836b2e2966440d05e8fe9bf9c9ccad153736a13fc58fc2978bc",
+    "src/episodic_coding/costs.py": "40cf3e9f53dc2bee8545c2d206c7d5af956671d4bee27024993ed4e6c514df71",
+    "src/episodic_coding/runtime.py": "3e631af8c229905a93e0c09bb86f82581f9915af536b313d0c790f4abda845de",
+    "src/episodic_coding/worker.py": "a3f52e12d41293b4f866527d523936e95b431e4c0bc2ea8a6a544913d62be306",
+    "tests/test_coding.py": "256a8617547c5f5230177f4ccd6925fdf298025b283067d6359170e05e795675"
+  },
+  "hash": "623c5a427eac6cdb4116cac57b64e56abc2acd8559ce3385da609a49afedf96b"
+}
