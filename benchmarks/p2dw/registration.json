@@ -1,0 +1,16 @@
+{
+  "version": "p2dw-1",
+  "files": {
+    "benchmarks/p2dw/pilots.json": "19d36c9eff9ad858372ac04773ced4cd8a960731eb773029800a4e9b5feb3bbb",
+    "docs/P2D_W_CONTAINMENT_PLAN.md": "9700b76bc26d4c6ba3af2e1d3dfa8bb288238c27ecdeec8df050348846673ef6",
+    "docs/P2D_W_INFORMATION_ACCESS.md": "902572a41edaeb27871d0471bd3029b760f956ccc25f912c42f5eb69e61564a6",
+    "docs/P2D_W_ORACLE_DESIGN.md": "6e284f5d7f1c4983e6951623cb4f4446a61013c5a63d3ac8d2175a2e52d854e2",
+    "docs/P2D_W_PROTOCOL.md": "3b3cc8ae3424bc7dbaa09ff76d79cd275425018b1eb2895f7be6dcb54bc8050b",
+    "docs/P2D_W_TASKS.md": "d8581a92b7f6f3791506e055cd520c87f3bcdb81d53715ff35f2ad8dedeafc6e",
+    "src/episodic_pilot/__init__.py": "e2b2363d75f0a30119b65ac0dd53c76ab55b8f5f57f1c82c41086370bcf23812",
+    "src/episodic_pilot/harness.py": "54d7b9db5e7d9efd6ceeb07378a4a9d9ad917981cda398632d7e9d9a2e6da96c",
+    "src/episodic_pilot/oracle.py": "7f745cbee4164cb6af6e47436dec0c3d7ba1f281351e9c071d66b48d0e545de8",
+    "tests/test_pilot.py": "27fdeb7863a9724a8283ea3cd39db08b7ba19c5e13a6a97168d3dd1ee99f7d11"
+  },
+  "hash": "e3f4495765baa85c6dde6070e77a828caf75cb8e0e1ff9242ae16ca762ff379d"
+}

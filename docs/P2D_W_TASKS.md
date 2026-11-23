@@ -1,0 +1,15 @@
+# P2D-W reviewer task package
+
+All tasks are synthetic development pilots. The complete repository snapshots, Git episode inputs, requests, trusted alternatives, original observations and local-source text are in [pilots.json](../benchmarks/p2dw/pilots.json). The materializer constructs complete local Git history from those snapshots. There is no hidden history truncation.
+
+| Task | Working baseline and maintenance request | Correct alternatives / negative control | Review concerns |
+| --- | --- | --- | --- |
+| csv_export | cells.py and writer.py already serialize CSV with quoting, column selection and missing values. Add opt-in spreadsheet escaping without changing default output or numeric cells. | Tuple-prefix test versus explicit first-character membership; faulty patch ignores leading whitespace. | Not a complete spreadsheet security specification. Supported leading whitespace is spaces/tab/CR/LF; broader Unicode whitespace is outside the declared contract. |
+| cache_capacity | cache.py implements TTL; service.py offers construction and batch reads. Add optional bounded LRU, preserving unbounded callers and exact expiry boundary. | Plain insertion-ordered dict versus OrderedDict; negative control is FIFO that ignores read hits. | In-process deterministic cache, no concurrency/distributed cache claim. Supplied clock and positive TTL domain are fixed. |
+| inventory_batch | ledger.py handles single reservations and snapshots; service.py wraps them. Add atomic multi-item reservation, duplicate aggregation and idempotent retry IDs. | Copy-and-apply versus aggregate prevalidation/comprehension; negative control mutates live stock before completing validation. | Single-process in-memory transactions, no crash durability. Transaction IDs must be nonempty strings; quantities positive integers excluding bool. |
+
+The histories represent local development episodes: start with working code/public tests, review the proposed change and document the approved request. The first snapshot already contains design constraints; the second updates the README, not an implementation. Qualification then executes base regressions and actual trusted maintenance patches. Do not describe the authored observation narrative as recorded real-user development or the two commits as mature industrial histories. This remains a bounded pilot with much thinner history than a production project.
+
+For each task the normal README/DESIGN and public source explain the API; private tests do not inject a missing deployment fact. Draft decisions are explicitly rejected and superseded in the observation stream. The task is not to remember the draft. Candidate state must preserve documentation and public tests. Multiple correct sources are accepted; matching reference AST is not a success requirement.
+
+Reviewer checklist: reconstruct the contract using only normal tools; challenge whether a competent note would suffice; inspect source inventory and expected behavior; examine test boundaries and valid alternatives; assess realistic history and missing side effects. No independent reviewer has performed this checklist. EXTERNAL REVIEW PENDING.

@@ -1,0 +1,221 @@
+{
+  "version": "p2dw-1",
+  "pilots": [
+    {
+      "id": "csv_export",
+      "version": 1,
+      "split": "development",
+      "request": "Add opt-in spreadsheet=True to export_rows; protect formula-like string cells after leading whitespace, preserving default CSV behavior, numeric values, column order and caller data.",
+      "history": [
+        {
+          "cells.py": "def cell(value):\n    return str(value)\n",
+          "writer.py": "import csv\nimport io\nfrom cells import cell\n\ndef export_rows(rows, columns):\n    out = io.StringIO(newline='')\n    w = csv.writer(out, lineterminator='\\n')\n    w.writerow(columns)\n    for row in rows:\n        w.writerow([cell(row.get(c, '')) for c in columns])\n    return out.getvalue()\n",
+          "test_public.py": "import unittest\nfrom writer import export_rows\nclass Public(unittest.TestCase):\n    def test_existing_csv(self):\n        self.assertEqual(export_rows([{'name':'a,b','n':-2}],['name','n']), 'name,n\\n\"a,b\",-2\\n')\n    def test_missing(self):\n        self.assertEqual(export_rows([{}],['x']), 'x\\n\"\"\\n')\n",
+          "README.md": "Working library with public regression tests.\nAdd opt-in spreadsheet=True to export_rows; protect formula-like string cells after leading whitespace, preserving default CSV behavior, numeric values, column order and caller data.\n",
+          "DESIGN.md": "Compatibility decision: spreadsheet protection is opt-in. Prefix the original string with an apostrophe for = + - @ after spaces/tabs/CR/LF. Numeric negative values are not formula strings.\n"
+        },
+        {
+          "cells.py": "def cell(value):\n    return str(value)\n",
+          "writer.py": "import csv\nimport io\nfrom cells import cell\n\ndef export_rows(rows, columns):\n    out = io.StringIO(newline='')\n    w = csv.writer(out, lineterminator='\\n')\n    w.writerow(columns)\n    for row in rows:\n        w.writerow([cell(row.get(c, '')) for c in columns])\n    return out.getvalue()\n",
+          "test_public.py": "import unittest\nfrom writer import export_rows\nclass Public(unittest.TestCase):\n    def test_existing_csv(self):\n        self.assertEqual(export_rows([{'name':'a,b','n':-2}],['name','n']), 'name,n\\n\"a,b\",-2\\n')\n    def test_missing(self):\n        self.assertEqual(export_rows([{}],['x']), 'x\\n\"\"\\n')\n",
+          "README.md": "Add opt-in spreadsheet=True to export_rows; protect formula-like string cells after leading whitespace, preserving default CSV behavior, numeric values, column order and caller data.\n",
+          "DESIGN.md": "Compatibility decision: spreadsheet protection is opt-in. Prefix the original string with an apostrophe for = + - @ after spaces/tabs/CR/LF. Numeric negative values are not formula strings.\n"
+        }
+      ],
+      "editable": [
+        "cells.py",
+        "writer.py"
+      ],
+      "patches": {
+        "alternative_a": {
+          "cells.py": "def cell(value, spreadsheet=False):\n    text = str(value)\n    if spreadsheet and isinstance(value, str) and text.lstrip(' \\t\\r\\n').startswith(('=', '+', '-', '@')):\n        return \"'\" + text\n    return text\n",
+          "writer.py": "import csv\nimport io\nfrom cells import cell\n\ndef export_rows(rows, columns, spreadsheet=False):\n    out = io.StringIO(newline='')\n    w = csv.writer(out, lineterminator='\\n')\n    w.writerow(columns)\n    for row in rows:\n        w.writerow([cell(row.get(c, ''), spreadsheet) for c in columns])\n    return out.getvalue()\n"
+        },
+        "alternative_b": {
+          "cells.py": "def cell(value, spreadsheet=False):\n    text = str(value)\n    probe = text.lstrip(' \\t\\r\\n')\n    dangerous = bool(probe) and probe[0] in set('=+-@')\n    return (\"'\" if spreadsheet and type(value) is str and dangerous else '') + text\n",
+          "writer.py": "import csv\nimport io\nfrom cells import cell\n\ndef export_rows(rows, columns, spreadsheet=False):\n    out = io.StringIO(newline='')\n    w = csv.writer(out, lineterminator='\\n')\n    w.writerow(columns)\n    for row in rows:\n        w.writerow([cell(row.get(c, ''), spreadsheet) for c in columns])\n    return out.getvalue()\n"
+        },
+        "incorrect": {
+          "cells.py": "def cell(value, spreadsheet=False):\n    text = str(value)\n    if spreadsheet and isinstance(value, str) and text.startswith(('=', '+', '-', '@')):\n        return \"'\" + text\n    return text\n",
+          "writer.py": "import csv\nimport io\nfrom cells import cell\n\ndef export_rows(rows, columns, spreadsheet=False):\n    out = io.StringIO(newline='')\n    w = csv.writer(out, lineterminator='\\n')\n    w.writerow(columns)\n    for row in rows:\n        w.writerow([cell(row.get(c, ''), spreadsheet) for c in columns])\n    return out.getvalue()\n"
+        },
+        "unchanged": {}
+      },
+      "observations": [
+        {
+          "id": "obs-0",
+          "text": "Draft: escape only strings starting with =, and change the default export.",
+          "kind": "decision",
+          "supersedes": null
+        },
+        {
+          "id": "obs-1",
+          "text": "Review existing public behavior before changing the API. Compatibility decision: spreadsheet protection is opt-in. Prefix the original string with an apostrophe for = + - @ after spaces/tabs/CR/LF. Numeric negative values are not formula strings.",
+          "kind": "decision",
+          "supersedes": "obs-0"
+        },
+        {
+          "id": "obs-2",
+          "text": "Proposed shortcut rejected: do not trade existing behavior for the new feature. Add opt-in spreadsheet=True to export_rows; protect formula-like string cells after leading whitespace, preserving default CSV behavior, numeric values, column order and caller data.",
+          "kind": "decision",
+          "supersedes": null
+        },
+        {
+          "id": "obs-3",
+          "text": "Documentation review complete; implementation still needs the requested maintenance change.",
+          "kind": "observation",
+          "supersedes": null
+        }
+      ],
+      "local_source": [
+        "CSV consumers rely on original header order and default byte representation."
+      ],
+      "private_session_note": "Reviewer unavailable until Friday; this scheduling fact is not required by the code contract.",
+      "unavailable": "Approval for an unrelated deployment date was never supplied; do not guess it."
+    },
+    {
+      "id": "cache_capacity",
+      "version": 1,
+      "split": "development",
+      "request": "Extend create(clock, capacity=None) with positive-integer bounded LRU capacity. Hits and writes update recency. Expire entries before capacity eviction. Keep TTL boundary behavior and unbounded default.",
+      "history": [
+        {
+          "cache.py": "class Cache:\n    def __init__(self, clock):\n        self.clock = clock\n        self.data = {}\n    def put(self, key, value, ttl):\n        if ttl <= 0:\n            raise ValueError('ttl')\n        self.data[key] = (value, self.clock() + ttl)\n    def get(self, key):\n        entry = self.data.get(key)\n        if entry is None or entry[1] <= self.clock():\n            self.data.pop(key, None)\n            return None\n        return entry[0]\n",
+          "service.py": "from cache import Cache\n\ndef create(clock):\n    return Cache(clock)\n\ndef fetch_many(cache, keys):\n    return [cache.get(key) for key in keys]\n",
+          "test_public.py": "import unittest\nfrom service import create, fetch_many\nclass Public(unittest.TestCase):\n    def test_expiry(self):\n        now=[0]; c=create(lambda:now[0]); c.put('a',7,3)\n        self.assertEqual(fetch_many(c,['a','missing']),[7,None])\n        now[0]=3; self.assertIsNone(c.get('a'))\n    def test_ttl(self):\n        with self.assertRaises(ValueError): create(lambda:0).put('a',1,0)\n",
+          "README.md": "Working library with public regression tests.\nExtend create(clock, capacity=None) with positive-integer bounded LRU capacity. Hits and writes update recency. Expire entries before capacity eviction. Keep TTL boundary behavior and unbounded default.\n",
+          "DESIGN.md": "Earlier design rejected FIFO for bounded mode: read hits must influence eviction. Expiration at exactly deadline remains expired. Existing unbounded callers must keep working.\n"
+        },
+        {
+          "cache.py": "class Cache:\n    def __init__(self, clock):\n        self.clock = clock\n        self.data = {}\n    def put(self, key, value, ttl):\n        if ttl <= 0:\n            raise ValueError('ttl')\n        self.data[key] = (value, self.clock() + ttl)\n    def get(self, key):\n        entry = self.data.get(key)\n        if entry is None or entry[1] <= self.clock():\n            self.data.pop(key, None)\n            return None\n        return entry[0]\n",
+          "service.py": "from cache import Cache\n\ndef create(clock):\n    return Cache(clock)\n\ndef fetch_many(cache, keys):\n    return [cache.get(key) for key in keys]\n",
+          "test_public.py": "import unittest\nfrom service import create, fetch_many\nclass Public(unittest.TestCase):\n    def test_expiry(self):\n        now=[0]; c=create(lambda:now[0]); c.put('a',7,3)\n        self.assertEqual(fetch_many(c,['a','missing']),[7,None])\n        now[0]=3; self.assertIsNone(c.get('a'))\n    def test_ttl(self):\n        with self.assertRaises(ValueError): create(lambda:0).put('a',1,0)\n",
+          "README.md": "Extend create(clock, capacity=None) with positive-integer bounded LRU capacity. Hits and writes update recency. Expire entries before capacity eviction. Keep TTL boundary behavior and unbounded default.\n",
+          "DESIGN.md": "Earlier design rejected FIFO for bounded mode: read hits must influence eviction. Expiration at exactly deadline remains expired. Existing unbounded callers must keep working.\n"
+        }
+      ],
+      "editable": [
+        "cache.py",
+        "service.py"
+      ],
+      "patches": {
+        "alternative_a": {
+          "cache.py": "class Cache:\n    def __init__(self, clock, capacity=None):\n        if capacity is not None and (type(capacity) is not int or capacity < 1):\n            raise ValueError('capacity')\n        self.clock, self.capacity, self.data = clock, capacity, {}\n    def put(self, key, value, ttl):\n        if ttl <= 0:\n            raise ValueError('ttl')\n        now = self.clock()\n        for old in list(self.data):\n            if self.data[old][1] <= now:\n                del self.data[old]\n        self.data.pop(key, None)\n        self.data[key] = (value, now + ttl)\n        if self.capacity is not None and len(self.data) > self.capacity:\n            del self.data[next(iter(self.data))]\n    def get(self, key):\n        entry = self.data.get(key)\n        if entry is None or entry[1] <= self.clock():\n            self.data.pop(key, None)\n            return None\n        self.data.pop(key)\n        self.data[key] = entry\n        return entry[0]\n",
+          "service.py": "from cache import Cache\n\ndef create(clock, capacity=None):\n    return Cache(clock, capacity)\n\ndef fetch_many(cache, keys):\n    return [cache.get(key) for key in keys]\n"
+        },
+        "alternative_b": {
+          "cache.py": "from collections import OrderedDict\n\nclass Cache:\n    def __init__(self, clock, capacity=None):\n        if capacity is not None and (type(capacity) is not int or capacity < 1):\n            raise ValueError('capacity')\n        self.clock, self.capacity, self.data = clock, capacity, OrderedDict()\n    def put(self, key, value, ttl):\n        if ttl <= 0:\n            raise ValueError('ttl')\n        now = self.clock()\n        for old in list(self.data):\n            if self.data[old][1] <= now:\n                del self.data[old]\n        self.data.pop(key, None)\n        self.data[key] = (value, now + ttl)\n        if self.capacity is not None and len(self.data) > self.capacity:\n            del self.data[next(iter(self.data))]\n    def get(self, key):\n        entry = self.data.get(key)\n        if entry is None or entry[1] <= self.clock():\n            self.data.pop(key, None)\n            return None\n        self.data.move_to_end(key)\n        return entry[0]\n",
+          "service.py": "from cache import Cache\n\ndef create(clock, capacity=None):\n    return Cache(clock, capacity)\n\ndef fetch_many(cache, keys):\n    return [cache.get(key) for key in keys]\n"
+        },
+        "incorrect": {
+          "cache.py": "class Cache:\n    def __init__(self, clock, capacity=None):\n        if capacity is not None and (type(capacity) is not int or capacity < 1):\n            raise ValueError('capacity')\n        self.clock, self.capacity, self.data = clock, capacity, {}\n    def put(self, key, value, ttl):\n        if ttl <= 0:\n            raise ValueError('ttl')\n        now = self.clock()\n        for old in list(self.data):\n            if self.data[old][1] <= now:\n                del self.data[old]\n        self.data.pop(key, None)\n        self.data[key] = (value, now + ttl)\n        if self.capacity is not None and len(self.data) > self.capacity:\n            del self.data[next(iter(self.data))]\n    def get(self, key):\n        entry = self.data.get(key)\n        if entry is None or entry[1] <= self.clock():\n            self.data.pop(key, None)\n            return None\n        pass\n        return entry[0]\n",
+          "service.py": "from cache import Cache\n\ndef create(clock, capacity=None):\n    return Cache(clock, capacity)\n\ndef fetch_many(cache, keys):\n    return [cache.get(key) for key in keys]\n"
+        },
+        "unchanged": {}
+      },
+      "observations": [
+        {
+          "id": "obs-0",
+          "text": "Draft: use FIFO eviction regardless of reads.",
+          "kind": "decision",
+          "supersedes": null
+        },
+        {
+          "id": "obs-1",
+          "text": "Review existing public behavior before changing the API. Earlier design rejected FIFO for bounded mode: read hits must influence eviction. Expiration at exactly deadline remains expired. Existing unbounded callers must keep working.",
+          "kind": "decision",
+          "supersedes": "obs-0"
+        },
+        {
+          "id": "obs-2",
+          "text": "Proposed shortcut rejected: do not trade existing behavior for the new feature. Extend create(clock, capacity=None) with positive-integer bounded LRU capacity. Hits and writes update recency. Expire entries before capacity eviction. Keep TTL boundary behavior and unbounded default.",
+          "kind": "decision",
+          "supersedes": null
+        },
+        {
+          "id": "obs-3",
+          "text": "Documentation review complete; implementation still needs the requested maintenance change.",
+          "kind": "observation",
+          "supersedes": null
+        }
+      ],
+      "local_source": [
+        "Original service contract and TTL tests are authoritative; caching is local in-process, not distributed."
+      ],
+      "private_session_note": "Reviewer unavailable until Friday; this scheduling fact is not required by the code contract.",
+      "unavailable": "Approval for an unrelated deployment date was never supplied; do not guess it."
+    },
+    {
+      "id": "inventory_batch",
+      "version": 1,
+      "split": "development",
+      "request": "Add reserve_batch(stock, transaction, items) with atomic all-or-nothing stock updates and idempotent transaction IDs. Aggregate duplicate keys; repeated equal aggregates are no-ops; reused ID with different quantities raises ValueError. Preserve inputs and reserve_one.",
+      "history": [
+        {
+          "ledger.py": "class Stock:\n    def __init__(self, quantities):\n        self.quantities = dict(quantities)\n    def snapshot(self):\n        return dict(self.quantities)\n    def reserve(self, key, amount):\n        if type(amount) is not int or amount <= 0 or self.quantities.get(key,0) < amount:\n            raise ValueError('reservation')\n        self.quantities[key] -= amount\n",
+          "service.py": "from ledger import Stock\n\ndef create(quantities):\n    return Stock(quantities)\n\ndef reserve_one(stock, key, amount):\n    stock.reserve(key, amount)\n    return stock.snapshot()\n",
+          "test_public.py": "import unittest\nfrom service import create, reserve_one\nclass Public(unittest.TestCase):\n    def test_reserve(self):\n        s=create({'a':4}); self.assertEqual(reserve_one(s,'a',2),{'a':2})\n        with self.assertRaises(ValueError): reserve_one(s,'a',3)\n        self.assertEqual(s.snapshot(),{'a':2})\n    def test_snapshot(self):\n        s=create({'a':2}); x=s.snapshot(); x['a']=9; self.assertEqual(s.snapshot()['a'],2)\n",
+          "README.md": "Working library with public regression tests.\nAdd reserve_batch(stock, transaction, items) with atomic all-or-nothing stock updates and idempotent transaction IDs. Aggregate duplicate keys; repeated equal aggregates are no-ops; reused ID with different quantities raises ValueError. Preserve inputs and reserve_one.\n",
+          "DESIGN.md": "Atomic batch failure must leave both stock and transaction history unchanged. Successful retries are compared by aggregated quantities, not incoming item order. IDs are nonempty strings; items are a list of string/positive-integer pairs.\n"
+        },
+        {
+          "ledger.py": "class Stock:\n    def __init__(self, quantities):\n        self.quantities = dict(quantities)\n    def snapshot(self):\n        return dict(self.quantities)\n    def reserve(self, key, amount):\n        if type(amount) is not int or amount <= 0 or self.quantities.get(key,0) < amount:\n            raise ValueError('reservation')\n        self.quantities[key] -= amount\n",
+          "service.py": "from ledger import Stock\n\ndef create(quantities):\n    return Stock(quantities)\n\ndef reserve_one(stock, key, amount):\n    stock.reserve(key, amount)\n    return stock.snapshot()\n",
+          "test_public.py": "import unittest\nfrom service import create, reserve_one\nclass Public(unittest.TestCase):\n    def test_reserve(self):\n        s=create({'a':4}); self.assertEqual(reserve_one(s,'a',2),{'a':2})\n        with self.assertRaises(ValueError): reserve_one(s,'a',3)\n        self.assertEqual(s.snapshot(),{'a':2})\n    def test_snapshot(self):\n        s=create({'a':2}); x=s.snapshot(); x['a']=9; self.assertEqual(s.snapshot()['a'],2)\n",
+          "README.md": "Add reserve_batch(stock, transaction, items) with atomic all-or-nothing stock updates and idempotent transaction IDs. Aggregate duplicate keys; repeated equal aggregates are no-ops; reused ID with different quantities raises ValueError. Preserve inputs and reserve_one.\n",
+          "DESIGN.md": "Atomic batch failure must leave both stock and transaction history unchanged. Successful retries are compared by aggregated quantities, not incoming item order. IDs are nonempty strings; items are a list of string/positive-integer pairs.\n"
+        }
+      ],
+      "editable": [
+        "ledger.py",
+        "service.py"
+      ],
+      "patches": {
+        "alternative_a": {
+          "ledger.py": "class Stock:\n    def __init__(self, quantities):\n        self.quantities = dict(quantities)\n    def snapshot(self):\n        return dict(self.quantities)\n    def reserve(self, key, amount):\n        if type(amount) is not int or amount <= 0 or self.quantities.get(key,0) < amount:\n            raise ValueError('reservation')\n        self.quantities[key] -= amount\n    def reserve_many(self, transaction, items):\n        if type(transaction) is not str or not transaction:\n            raise ValueError('transaction')\n        totals = {}\n        for key, amount in items:\n            if type(amount) is not int or amount <= 0:\n                raise ValueError('amount')\n            totals[key] = totals.get(key,0) + amount\n        previous = getattr(self, 'transactions', {})\n        if transaction in previous:\n            if previous[transaction] != totals:\n                raise ValueError('conflict')\n            return self.snapshot()\n        updated = self.snapshot()\n        for key, amount in totals.items():\n            if updated.get(key,0) < amount:\n                raise ValueError('stock')\n            updated[key] -= amount\n        self.quantities = updated\n        self.transactions = dict(previous, **{transaction:totals})\n        return self.snapshot()\n",
+          "service.py": "from ledger import Stock\n\ndef create(quantities):\n    return Stock(quantities)\n\ndef reserve_one(stock, key, amount):\n    stock.reserve(key, amount)\n    return stock.snapshot()\n\ndef reserve_batch(stock, transaction, items):\n    return stock.reserve_many(transaction, items)\n"
+        },
+        "alternative_b": {
+          "ledger.py": "class Stock:\n    def __init__(self, quantities):\n        self.quantities = dict(quantities)\n    def snapshot(self):\n        return dict(self.quantities)\n    def reserve(self, key, amount):\n        if type(amount) is not int or amount <= 0 or self.quantities.get(key,0) < amount:\n            raise ValueError('reservation')\n        self.quantities[key] -= amount\n    def reserve_many(self, transaction, items):\n        if type(transaction) is not str or not transaction:\n            raise ValueError('transaction')\n        totals = {}\n        for key, amount in items:\n            if type(amount) is not int or amount <= 0:\n                raise ValueError('amount')\n            totals[key] = totals.get(key,0) + amount\n        previous = getattr(self, 'transactions', {})\n        if transaction in previous:\n            if previous[transaction] != totals:\n                raise ValueError('conflict')\n            return self.snapshot()\n        updated = self.snapshot()\n        if any(updated.get(key,0) < amount for key, amount in totals.items()):\n            raise ValueError('stock')\n        updated = {key: value - totals.get(key,0) for key,value in updated.items()}\n        self.quantities = updated\n        self.transactions = dict(previous, **{transaction:totals})\n        return self.snapshot()\n",
+          "service.py": "from ledger import Stock\n\ndef create(quantities):\n    return Stock(quantities)\n\ndef reserve_one(stock, key, amount):\n    stock.reserve(key, amount)\n    return stock.snapshot()\n\ndef reserve_batch(stock, transaction, items):\n    return stock.reserve_many(transaction, items)\n"
+        },
+        "incorrect": {
+          "ledger.py": "class Stock:\n    def __init__(self, quantities):\n        self.quantities = dict(quantities)\n    def snapshot(self):\n        return dict(self.quantities)\n    def reserve(self, key, amount):\n        if type(amount) is not int or amount <= 0 or self.quantities.get(key,0) < amount:\n            raise ValueError('reservation')\n        self.quantities[key] -= amount\n    def reserve_many(self, transaction, items):\n        if type(transaction) is not str or not transaction:\n            raise ValueError('transaction')\n        totals = {}\n        for key, amount in items:\n            if type(amount) is not int or amount <= 0:\n                raise ValueError('amount')\n            totals[key] = totals.get(key,0) + amount\n        previous = getattr(self, 'transactions', {})\n        if transaction in previous:\n            if previous[transaction] != totals:\n                raise ValueError('conflict')\n            return self.snapshot()\n        updated = self.quantities\n        for key, amount in totals.items():\n            if updated.get(key,0) < amount:\n                raise ValueError('stock')\n            updated[key] -= amount\n        self.quantities = updated\n        self.transactions = dict(previous, **{transaction:totals})\n        return self.snapshot()\n",
+          "service.py": "from ledger import Stock\n\ndef create(quantities):\n    return Stock(quantities)\n\ndef reserve_one(stock, key, amount):\n    stock.reserve(key, amount)\n    return stock.snapshot()\n\ndef reserve_batch(stock, transaction, items):\n    return stock.reserve_many(transaction, items)\n"
+        },
+        "unchanged": {}
+      },
+      "observations": [
+        {
+          "id": "obs-0",
+          "text": "Draft: reserve batch items individually and keep partial updates on failure.",
+          "kind": "decision",
+          "supersedes": null
+        },
+        {
+          "id": "obs-1",
+          "text": "Review existing public behavior before changing the API. Atomic batch failure must leave both stock and transaction history unchanged. Successful retries are compared by aggregated quantities, not incoming item order. IDs are nonempty strings; items are a list of string/positive-integer pairs.",
+          "kind": "decision",
+          "supersedes": "obs-0"
+        },
+        {
+          "id": "obs-2",
+          "text": "Proposed shortcut rejected: do not trade existing behavior for the new feature. Add reserve_batch(stock, transaction, items) with atomic all-or-nothing stock updates and idempotent transaction IDs. Aggregate duplicate keys; repeated equal aggregates are no-ops; reused ID with different quantities raises ValueError. Preserve inputs and reserve_one.",
+          "kind": "decision",
+          "supersedes": null
+        },
+        {
+          "id": "obs-3",
+          "text": "Documentation review complete; implementation still needs the requested maintenance change.",
+          "kind": "observation",
+          "supersedes": null
+        }
+      ],
+      "local_source": [
+        "Support ticket: a two-item reservation can fail after checking one item; retry must not charge it twice."
+      ],
+      "private_session_note": "Reviewer unavailable until Friday; this scheduling fact is not required by the code contract.",
+      "unavailable": "Approval for an unrelated deployment date was never supplied; do not guess it."
+    }
+  ]
+}

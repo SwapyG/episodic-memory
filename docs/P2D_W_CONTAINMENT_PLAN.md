@@ -1,0 +1,9 @@
+# Future arbitrary-patch containment — design only
+
+No arbitrary agent patches are approved. Current workers run only registered trusted source trees; process separation, an audit hook and timeout are defense in depth, not a hostile-code sandbox. The process can in principle access host files available to the user. Captured stdout is checked after collection, not continuously bounded. Memory and full process-tree bounds are not enforced. Do not weaken registration checks to admit arbitrary patches.
+
+A future design needs an independently reviewed OS boundary: disposable unprivileged VM/container or equivalent with only an isolated task tree mounted writable, immutable runtime dependencies, no host home/credentials, no network interfaces/routes/DNS, and no shared writable evaluator files. Keep trusted tests and final verdict generation in a separate evaluator process outside candidate control; use narrow bounded inputs/outputs rather than sharing an interpreter with candidate code.
+
+Before approval, demonstrate read-only protected mounts, forbidden-path denial, rejected symlink/mount escapes, trusted test collection, and source/commit binding. Enforce CPU, resident-memory, file count/size, process count and disk quotas; wall-clock watchdog must kill the entire process tree. Stream stdout/stderr into bounded buffers with truncation/termination policy. Prevent test tampering, verdict spoofing and fabricated completion. Cleanup must be idempotent even after worker crash and must not delete unrelated repositories. Record exhaustion as explicit failure with all known costs.
+
+Acceptance tests must include hostile child processes, fork/output/memory floods, network attempts, protected-file writes, symlink escapes, timeout descendants and interrupted cleanup. This plan does not implement or claim those protections. A platform-specific capability assessment and separate explicit authorization are prerequisites. External review remains pending.
