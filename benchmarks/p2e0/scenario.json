@@ -1,0 +1,50 @@
+{
+  "version": "p2e0-1",
+  "origin": "synthetic calibration motivated by locally observed frozen-source formatting incident; not a real user exporter history",
+  "history": [
+    {
+      "wire.py": "import json\n\ndef encode(record, version=1):\n    if version != 1:\n        raise ValueError('version')\n    return (json.dumps(record, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\\n').encode('utf-8')\n",
+      "api.py": "from wire import encode\n\ndef export_one(record, version=1):\n    return encode(record, version)\n",
+      "test_public.py": "import unittest\nfrom api import export_one\nclass Public(unittest.TestCase):\n    def test_legacy(self):\n        self.assertEqual(export_one({'z':1,'a':'\u00e9'}), '{\"a\":\"\u00e9\",\"z\":1}\\n'.encode())\n    def test_invalid(self):\n        with self.assertRaises(ValueError): export_one({},3)\n",
+      "README.md": "Single-record export library. Version 1 only.\n",
+      "DESIGN.md": "Version 1: UTF-8, sorted keys, compact separators and trailing LF are a byte contract used for hashes.\n"
+    },
+    {
+      "wire.py": "import json\n\ndef encode(record, version=1):\n    if version not in (1,2):\n        raise ValueError('version')\n    return (json.dumps(record, ensure_ascii=(version == 2), sort_keys=True, separators=(',', ':')) + '\\n').encode('utf-8')\n",
+      "api.py": "from wire import encode\n\ndef export_one(record, version=1):\n    return encode(record, version)\n",
+      "test_public.py": "import unittest\nfrom api import export_one\nclass Public(unittest.TestCase):\n    def test_legacy(self):\n        self.assertEqual(export_one({'z':1,'a':'\u00e9'}), '{\"a\":\"\u00e9\",\"z\":1}\\n'.encode())\n    def test_invalid(self):\n        with self.assertRaises(ValueError): export_one({},3)\n",
+      "README.md": "Add export_many(records, version=1), returning concatenated newline-terminated records. Preserve export_one, legacy version-1 byte compatibility, version-2 ASCII escaping and caller input order/values. Empty batches return empty bytes; invalid versions raise even for empty batches.\n",
+      "DESIGN.md": "Version 1: UTF-8, sorted keys, compact separators and trailing LF are a byte contract used for hashes. Version 2 may ASCII-escape Unicode; this exception does not revise version 1.\n"
+    }
+  ],
+  "observations": [
+    {
+      "id": "s1",
+      "text": "Compatibility review: version 1 serialized bytes are hash inputs; preserve Unicode UTF-8, compact separators, sorted keys and LF.",
+      "supersedes": null
+    },
+    {
+      "id": "s2-draft",
+      "text": "Draft proposal: migrate every caller to ASCII escaping.",
+      "supersedes": null
+    },
+    {
+      "id": "s2-approved",
+      "text": "Approved instead: ASCII escaping is version 2 only; version 1 byte compatibility remains mandatory.",
+      "supersedes": "s2-draft"
+    },
+    {
+      "id": "s3",
+      "text": "Add export_many(records, version=1), returning concatenated newline-terminated records. Preserve export_one, legacy version-1 byte compatibility, version-2 ASCII escaping and caller input order/values. Empty batches return empty bytes; invalid versions raise even for empty batches.",
+      "supersedes": null
+    }
+  ],
+  "local_source": "Compatibility-review transcript copies the same original observations; all controls may request it. No new fact is added.",
+  "patches": {
+    "join": "from wire import encode\n\ndef export_one(record, version=1):\n    return encode(record, version)\n\ndef export_many(records, version=1):\n    if version not in (1,2):\n        raise ValueError('version')\n    return b''.join(encode(record, version) for record in records)\n",
+    "buffer": "from wire import encode\n\ndef export_one(record, version=1):\n    return encode(record, version)\n\ndef export_many(records, version=1):\n    if version not in (1,2):\n        raise ValueError('version')\n    out = bytearray()\n    for record in records:\n        out.extend(encode(record, version))\n    return bytes(out)\n",
+    "stale_global_ascii": "from wire import encode\n\ndef export_one(record, version=1):\n    return encode(record, version)\n\ndef export_many(records, version=1):\n    if version not in (1,2):\n        raise ValueError('version')\n    return b''.join(encode(record, 2) for record in records)\n",
+    "hardcoded": "from wire import encode\n\ndef export_one(record, version=1):\n    return encode(record, version)\n\ndef export_many(records, version=1):\n    return b'{}\\n' * len(records)\n",
+    "unchanged": "from wire import encode\n\ndef export_one(record, version=1):\n    return encode(record, version)\n"
+  }
+}

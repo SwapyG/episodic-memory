@@ -1,0 +1,14 @@
+{
+  "version": "p2e0-1",
+  "files": {
+    "benchmarks/p2e0/scenario.json": "ce59d3eac446d881e87bee54f0bf364611862060cff8ce65cf98219279db4551",
+    "docs/P2E_0_BASELINE_FAIRNESS.md": "98ca3874b939654a663495fb212cafef6f7203aadaeb10b9bf07e1fdb0282693",
+    "docs/P2E_0_EXTERNAL_REVIEW_PACKET.md": "fa13013cf54dbb0aaa9dc6bf7bf5ae9a20f055b938fcbc614193f8556c3692a1",
+    "docs/P2E_0_INFORMATION_DEPENDENCY.md": "6e877e483feb358ea4dfa068a91d7f7ec846a0bc7d45657df4794ce346e8d52c",
+    "docs/P2E_0_PROTOCOL.md": "54be0c522233fb764cd43d54f9b6063eaff20a165c1efb31d6ebba2bb9f59b95",
+    "src/episodic_necessity/__init__.py": "de73b80035cbe08d9de2498bca72852ea170264ae5622f1e9b54c0dfc3728eae",
+    "src/episodic_necessity/pilot.py": "6c3733dfe05d436e87e87484a7a76aaf86d979a7fae6a4863927bff866e3b830",
+    "tests/test_necessity.py": "818cbc73ce8231e5568a0413e0ca68e49041cb92416190b07ca1aa80497032e8"
+  },
+  "hash": "94091ebc328d03d5eae6fdbdc67303eef25925e9e232eeadda4b9746e614bfb9"
+}
