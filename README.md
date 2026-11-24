@@ -2,9 +2,39 @@
 
 An independent, local-first, model-agnostic research project investigating how coding agents can retain task-critical information across sessions at lower total cost per successful task, subject to an acceptable task-success rate.
 
-**Status: P2B controlled offline evaluation completed locally.** Evidence, negative findings and verification are in [P2B_REPORT.md](docs/P2B_REPORT.md), with [per-case observations](docs/P2B_CASE_RESULTS.md). The 32-case campaign reproduced identical deterministic results; all 172 tests passed, including the unchanged 159-test baseline. Frozen P2A policies and its smoke CLI remain unchanged. Agent task success and inference economics are not measured. Work stops here pending separate authorization.
+**Status: P2E-1 real-world information recovery audit completed (2026-11-24). Decision D — INSUFFICIENT REAL-WORLD EVIDENCE.** Two genuine local development failures are corroborated, but neither establishes that missing historical information caused the failure. Relevant constraints remain recoverable from repository records; original session evidence is needed before a memory-necessity experiment. See the [latest report](docs/P2E_1_REPORT.md), [episode review packet](docs/P2E_1_REAL_EPISODES.md), [recoverability matrix](docs/P2E_1_RECOVERABILITY_MATRIX.md), and [prospective cost evaluation plan](docs/P2E_1_COST_EVALUATION_PLAN.md).
 
-The proposed runtime uses Python and SQLite with FTS, runs on demand, and requires no server, GPU, paid service, or private backend. Phase 0 uses no API calls. Future optional model experiments require explicit budgets and approval; the core remains provider-independent.
+The latest audit verified **216 passing offline tests**, historical registrations and stored results. This is engineering evidence, not measured agent success, memory necessity or economic superiority. No model/agent campaign has been run; external review remains pending. Work stops after P2E-1 until another research phase is explicitly authorized.
+
+The implemented runtime uses Python and SQLite with FTS5, runs on demand, and requires no server, GPU, paid service, or private backend. It provides event storage, structured records/retrieval, deterministic byte-bounded context assembly and durable checkpoints. Research harnesses remain separate from the runtime. Future optional model experiments require explicit budgets and approval; the core remains provider-independent.
+
+## Completed work and evidence
+
+Reports retain their original phase-specific decisions, limitations and test counts. Completion of a phase does not imply readiness for agent evaluation.
+
+| Phase | Delivered work | Evidence and limitation |
+| --- | --- | --- |
+| P0 / P0.5 | Problem, requirements, architecture, threat model and independently testable implementation gates | [Requirements](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), [roadmap](docs/IMPLEMENTATION_ROADMAP.md) |
+| P1A | Transactional event storage, ownership, idempotency and resource limits | [Report](docs/P1A_REPORT.md) |
+| P1B | Typed records, source references and project-scoped FTS5 retrieval | [Report](docs/P1B_REPORT.md) |
+| P1C | Deterministic UTF-8 context assembly and explicit mandatory overflow | [Report](docs/P1C_REPORT.md) |
+| P1D | Versioned checkpoints, process recovery and crash-boundary tests | [Report](docs/P1D_REPORT.md); does not restore external files or certify power-loss durability |
+| P2A | Frozen offline workload, B0–B3 baselines and independent evidence scoring | [Report](docs/P2A_REPORT.md); synthetic harness qualification |
+| P2B | Controlled 32-case comparison with two reproducible runs and independent rescoring | [Report](docs/P2B_REPORT.md), [per-case results](docs/P2B_CASE_RESULTS.md); evidence metrics are not agent success |
+| P2C | Prior-art review, novelty matrix and narrower hypotheses | [Report](docs/P2C_REPORT.md); no scientific novelty or cost improvement established |
+| P2D-O | Offline coding fixtures, executable oracles, visibility and cost accounting | [Report](docs/P2D_O_REPORT.md); qualified for registered fixtures, not representative agent evaluation |
+| P2D-R | Realism, fairness and oracle audit | [Report](docs/P2D_R_REPORT.md); existing corpus not ready for comparative research claims |
+| P2D-W | Three maintenance pilots and behavioral oracle checks | [Report](docs/P2D_W_REPORT.md); ready only within the registered trusted-code boundary |
+| P2E-0 | Git consolidation and a memory-necessity calibration | [Report](docs/P2E_0_PILOT_REPORT.md); simple controls appear sufficient for the synthetic calibration |
+| P2E-1 | Real development episode audit, recovery controls and prospective cost design | [Report](docs/P2E_1_REPORT.md); insufficient original evidence for a memory-necessity experiment |
+
+The next research need is source-grounded evidence and independent review, not another selector by default. No new synthetic workload, model experiment or runtime feature is authorized by this status update.
+
+Versioned source, tests, fixture definitions, registrations and phase documents are in this repository. Generated databases, raw local logs and run artifacts under `.local/` are intentionally ignored; a Git clone does not include them. Reports identify their hashes and availability limits. Existing test commands below work from source; historical stored-result verification also requires the referenced local artifacts. Do not treat unavailable raw evidence as independently verified by a checkout alone.
+
+At each completed phase, update this README and the phase report, run applicable checks, commit the reviewed deliverables and push to GitHub under the standing workflow in [AGENTS.md](AGENTS.md). Research authorization remains separate from publication of completed work.
+
+## Design and local use
 
 Start with the [problem statement](docs/PROBLEM_STATEMENT.md), [requirements](docs/REQUIREMENTS.md), and [architecture](docs/ARCHITECTURE.md). Research design is in the [hypotheses](docs/RESEARCH_HYPOTHESES.md), [benchmark protocol](docs/BENCHMARK_PROTOCOL.md), and [prior-art evidence register](docs/PRIOR_ART.md). See the [failure model](docs/THREAT_AND_FAILURE_MODEL.md), [roadmap](docs/IMPLEMENTATION_ROADMAP.md), and [engineering rules](AGENTS.md).
 

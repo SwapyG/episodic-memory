@@ -1,5 +1,7 @@
 # Implementation roadmap
 
+Current status (2026-11-24): separately authorized work through **P2E-1 is complete**. The [phase index](../README.md) links every report. The latest [P2E-1 audit](P2E_1_REPORT.md) returns **D — INSUFFICIENT REAL-WORLD EVIDENCE**; source-grounded real episodes and independent review are needed before a memory-necessity experiment. No next research phase or model evaluation is authorized. The phase gates below retain their historical scope; later approvals do not retroactively expand those gates. Completed work is committed and synchronized under the standing [GitHub workflow](../AGENTS.md).
+
 Phase 0 was conditionally accepted. Phase 0.5 authorized documentation finalization only. The user subsequently authorized P1A storage implementation on 2026-11-17; [P1A_REPORT.md](P1A_REPORT.md) records its evidence. The user subsequently authorized P1B on 2026-11-18; [P1B_REPORT.md](P1B_REPORT.md) records that pass. The user subsequently authorized P1C on 2026-11-18; [P1C_REPORT.md](P1C_REPORT.md) records that pass. The user subsequently authorized P1D; [P1D_REPORT.md](P1D_REPORT.md) records that pass. Phase 2A offline harness and small smoke checks were subsequently authorized on 2026-11-21. No P2B/full campaign or paid experiment is authorized. Passing a gate is observed evidence for a bounded scope, not permission to begin another pass. Each pass stops after its report; subsequent work requires separate approval.
 
 ## Historical Phase 0.5 — readiness review
