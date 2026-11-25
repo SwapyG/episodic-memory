@@ -8,7 +8,7 @@
 
 The user subsequently authorized P2B controlled offline evaluation of the frozen 32 cases only. The separate [campaign plan](docs/P2B_CAMPAIGN.md) and lock extend execution scope without modifying P2A files, baseline policies or metrics. Preserve all 159 earlier tests unchanged. No test-set tuning or improved-policy/model work; that phase stopped after P2B. Its scope superseded the historical P2A-only stop above.
 
-Subsequent separately authorized phases P2C, P2D-O, P2D-R, P2D-W, P2E-0 and P2E-1 are complete; see the [README phase index](README.md). Current research stop: after P2E-1, whose decision is insufficient real-world evidence. Preserve the 216-test baseline and all registered contracts. No further research implementation or agent/model experiment is authorized by routine repository maintenance.
+Subsequent separately authorized phases P2C, P2D-O, P2D-R, P2D-W, P2E-0, P2E-1 and P2E-2 are complete; see the [README phase index](README.md). Current research stop: after P2E-2, whose overall decision is SOURCE ACCESS REQUIRED; real trace pending. Preserve the 240-test baseline and all registered historical contracts. The separate trace package supports only manually reviewed observable records; no active-session interception, unapproved export access or hidden-reasoning capture. Imported exports/databases stay under ignored `.local/` and must not be pushed. No further research implementation or agent/model experiment is authorized by routine repository maintenance. The user's final P2E-2 instruction explicitly requests GitHub synchronization of reviewed deliverables, superseding that prompt's earlier no-push text for code/docs only.
 
 ## Engineering and testing
 
