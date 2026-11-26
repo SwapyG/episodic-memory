@@ -10,8 +10,11 @@ import sys
 import tomllib
 
 from episodic_memory import (CheckpointStore, ContextAssembler, EventInput, RecordInput, SourceRef,
-    InvalidInput, BudgetExceeded, IdempotencyConflict, MemoryRuntimeError, StorageFailure)
+    InvalidInput, BudgetExceeded, IdempotencyConflict, MemoryRuntimeError, StorageFailure,
+    StaleCheckpoint, SchemaIncompatible)
 from episodic_memory.types import identifier, text, integer
+from episodic_memory.checkpoint_types import state_json
+from .compatibility import tracked_state, UNVERIFIED
 
 MAX_REQUEST = 131072
 MAX_RESPONSE = 131072
@@ -205,8 +208,32 @@ class Adapter:
                 short_id(args['task_id']); episode = 'task:' + args['task_id']
                 if args['action'] == 'resume':
                     shape(args, ['action', 'task_id'])
-                    resumed = store.resume(self.project, episode, self.fingerprint())
-                    value = {'checkpoint': asdict(resumed.checkpoint), 'state': resumed.checkpoint.caller_state,
+                    head = self.fingerprint()
+                    resumed = store.resume(self.project, episode, head)
+                    current = tracked_state(self.root, head)
+                    envelope = resumed.checkpoint.caller_state
+                    if 'adapter_checkpoint_version' in envelope:
+                        if (set(envelope) != {'adapter_checkpoint_version', 'repository_state', 'caller_state_json'}
+                                or type(envelope['adapter_checkpoint_version']) is not int
+                                or envelope['adapter_checkpoint_version'] != 1
+                                or type(envelope['repository_state']) is not str
+                                or type(envelope['caller_state_json']) is not str):
+                            raise SchemaIncompatible('unsupported adapter continuation format')
+                        if envelope['repository_state'] != current:
+                            raise StaleCheckpoint('tracked repository state changed')
+                        try:
+                            text(envelope['caller_state_json'], 8192)
+                            state = json.loads(envelope['caller_state_json'])
+                            state_json(resumed.checkpoint.pending_steps, state)
+                        except (ValueError, RecursionError, MemoryRuntimeError):
+                            raise SchemaIncompatible('invalid adapter continuation state') from None
+                    elif current != UNVERIFIED:
+                        raise StaleCheckpoint('legacy checkpoint lacks tracked-state evidence')
+                    else:
+                        state = envelope  # Explicitly weak legacy non-Git compatibility.
+                    value = {'checkpoint': asdict(resumed.checkpoint), 'state': state,
+                             'compatibility': {'tracked_state_verified': current != UNVERIFIED,
+                                               'scope': 'HEAD/index/tracked-bytes' if current != UNVERIFIED else UNVERIFIED},
                              'pending_steps': resumed.checkpoint.pending_steps,
                              'selected': [self.record_object(store, r) for r in resumed.records]}
                 elif args['action'] == 'save':
@@ -214,11 +241,18 @@ class Adapter:
                     reviewed(args)
                     if len(encoded(args['state'])) + len(encoded(args['pending_steps'])) > 8192:
                         raise BudgetExceeded('adapter continuation limit')
+                    if type(args['state']) is not dict:
+                        raise InvalidInput('continuation state must be an object')
+                    state_json(args['pending_steps'], args['state'])
+                    head = self.fingerprint()
+                    envelope = {'adapter_checkpoint_version': 1,
+                                'repository_state': tracked_state(self.root, head),
+                                'caller_state_json': encoded(args['state']).decode('utf-8')}
                     store.create_episode(self.project, episode)
                     cp = store.checkpoint(self.project, episode, args['checkpoint_id'],
                         expected_generation=args['expected_generation'], expected_last_sequence=0,
                         record_ids=args['record_ids'], pending_steps=args['pending_steps'],
-                        caller_state=args['state'], repository_fingerprint=self.fingerprint())
+                        caller_state=envelope, repository_fingerprint=head)
                     value = {'checkpoint_id': cp.checkpoint_id, 'generation': cp.generation, 'payload_hash': cp.payload_hash}
                 else:
                     raise InvalidInput('invalid checkpoint action')
