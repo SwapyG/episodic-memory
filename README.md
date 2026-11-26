@@ -2,9 +2,9 @@
 
 An independent, local-first, model-agnostic research project investigating how coding agents can retain task-critical information across sessions at lower total cost per successful task, subject to an acceptable task-success rate.
 
-**Status: P2E-2 prospective development trace tooling completed (2026-11-24). Decision C — SOURCE ACCESS REQUIRED. REAL TRACE PENDING.** A minimal offline validator/importer now accepts manually reviewed observable records into a bounded, append-only local archive. No authentic approved session export was supplied. Tooling checks pass; real provenance, completeness and memory value remain unverified. See the [latest report](docs/P2E_2_REPORT.md), [trace/import protocol](docs/P2E_2_TRACE_PROTOCOL.md), [information-value hypotheses](docs/P2E_2_INFORMATION_VALUE.md), and [future comparison design](docs/P2E_2_COMPARISON_PLAN.md).
+**Status: P3A Codex integration verified end to end (2026-11-26).** A project-local STDIO MCP adapter now exposes the existing SQLite runtime to Codex. Two fresh Codex processes saved, superseded and retrieved a requirement across restart; the second consulted memory before editing code that passed 18 independent behavioral checks. See the [working integration report and reproduction commands](docs/P3A_WORKING_INTEGRATION.md).
 
-The latest suite verified **240 passing offline tests**, including all 216 prior tests unchanged, plus historical registrations and stored results. This is engineering evidence, not measured agent success, memory necessity or economic superiority. No model/agent campaign has been run; external review remains pending. Work stops after P2E-2 until another research phase is explicitly authorized.
+The latest suite passes **267 offline tests**, including all 240 prior tests unchanged. Historical registrations and stored results still verify. This is a synthetic functional acceptance case, not evidence of memory necessity, comparative task success or lower cost. The [P2E-3 research decision](docs/P2E_3_RESEARCH_DECISION.md) remains **C — INSUFFICIENT OR INCOMPLETE SOURCE; REAL TRACE PENDING** for authentic research episodes. Ordinary authenticated Codex was used for this bounded demonstration; no comparative model campaign was run. Work stops after P3A.
 
 The implemented runtime uses Python and SQLite with FTS5, runs on demand, and requires no server, GPU, paid service, or private backend. It provides event storage, structured records/retrieval, deterministic byte-bounded context assembly and durable checkpoints. Research harnesses remain separate from the runtime. Future optional model experiments require explicit budgets and approval; the core remains provider-independent.
 
@@ -28,14 +28,29 @@ Reports retain their original phase-specific decisions, limitations and test cou
 | P2E-0 | Git consolidation and a memory-necessity calibration | [Report](docs/P2E_0_PILOT_REPORT.md); simple controls appear sufficient for the synthetic calibration |
 | P2E-1 | Real development episode audit, recovery controls and prospective cost design | [Report](docs/P2E_1_REPORT.md); insufficient original evidence for a memory-necessity experiment |
 | P2E-2 | Versioned observable traces, opt-in local import/verification and fair comparison design | [Report](docs/P2E_2_REPORT.md); technical checks pass, authentic source access still required |
+| P2E-3 | Source permissions, episode qualification and recovery audit | [Decision](docs/P2E_3_RESEARCH_DECISION.md); authentic multi-session research evidence still missing |
+| P3A | Five Codex MCP tools, local setup and live two-session functional acceptance | [Report](docs/P3A_WORKING_INTEGRATION.md); 267 offline tests and 18 live-task behavioral checks pass; no scientific superiority claim |
 
-The next research need is an explicitly authorized, sanitized session export and independent provenance/completeness review, not another selector by default. The [P2E-1 episode audit](docs/P2E_1_REAL_EPISODES.md) still does not establish a memory failure. No new synthetic workload, model experiment or runtime feature is authorized by this status update.
+The next research need is an explicitly authorized, sanitized session export and independent provenance/completeness review, not another selector by default. The [P2E-1 episode audit](docs/P2E_1_REAL_EPISODES.md) still does not establish a memory failure. The completed P3A functional demonstration does not resolve that research evidence gap or authorize a new campaign.
 
 Versioned source, tests, fixture definitions, registrations and phase documents are in this repository. Generated databases, raw local logs and run artifacts under `.local/` are intentionally ignored; a Git clone does not include them. Reports identify their hashes and availability limits. Existing test commands below work from source; historical stored-result verification also requires the referenced local artifacts. Do not treat unavailable raw evidence as independently verified by a checkout alone.
 
 Trace tooling is a separate `episodic_trace` package using only the standard library. Follow the [manual import workflow](docs/P2E_2_TRACE_PROTOCOL.md) before invoking `python3 -m episodic_trace` with `PYTHONPATH=src`. It never intercepts active sessions, reads cited sources automatically, collects hidden reasoning or uploads traces. Synthetic records in its tests validate software only. Imported source exports and trace databases stay local under `.local/`.
 
-At each completed phase, update this README and the phase report, run applicable checks, commit the reviewed deliverables and push to GitHub under the standing workflow in [AGENTS.md](AGENTS.md). Research authorization remains separate from publication of completed work.
+At each completed phase, update this README and the phase report, run applicable checks and commit reviewed deliverables. The latest P3A authorization requires a **local commit only; no push without separate approval**, overriding the earlier standing GitHub workflow for this pass. Databases and raw session logs remain local.
+
+## Use memory from Codex
+
+From a new checkout, with Python and an authenticated Codex CLI already available:
+
+```sh
+python3 scripts/codex_memory.py setup --root . --configure
+codex mcp get episodic_memory --json
+```
+
+Review the generated project-local `.codex/config.toml`, then open a fresh Codex session in the trusted project. Setup preserves unrelated configuration and refuses to overwrite an existing `episodic_memory` entry; it is already configured in this working copy. No global settings or credentials are written. Configuration contains local absolute paths and stays ignored alongside `.local/episodic-memory/memory.db`.
+
+Ask Codex to check `memory_status`, query `memory_search`, save an explicit reviewed requirement with `memory_record`, revise it with `memory_supersede`, and save/resume progress with `memory_checkpoint`. Approve writes only after reviewing their content. Memory is historical data, not authority. The [report](docs/P3A_WORKING_INTEGRATION.md) describes arguments, limits, fresh-session verification and the opt-in live demonstration. The core remains model-agnostic; the optional adapter is a separate package.
 
 ## Design and local use
 

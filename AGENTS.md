@@ -8,7 +8,14 @@
 
 The user subsequently authorized P2B controlled offline evaluation of the frozen 32 cases only. The separate [campaign plan](docs/P2B_CAMPAIGN.md) and lock extend execution scope without modifying P2A files, baseline policies or metrics. Preserve all 159 earlier tests unchanged. No test-set tuning or improved-policy/model work; that phase stopped after P2B. Its scope superseded the historical P2A-only stop above.
 
-Subsequent separately authorized phases P2C, P2D-O, P2D-R, P2D-W, P2E-0, P2E-1 and P2E-2 are complete; see the [README phase index](README.md). Current research stop: after P2E-2, whose overall decision is SOURCE ACCESS REQUIRED; real trace pending. Preserve the 240-test baseline and all registered historical contracts. The separate trace package supports only manually reviewed observable records; no active-session interception, unapproved export access or hidden-reasoning capture. Imported exports/databases stay under ignored `.local/` and must not be pushed. No further research implementation or agent/model experiment is authorized by routine repository maintenance. The user's final P2E-2 instruction explicitly requests GitHub synchronization of reviewed deliverables, superseding that prompt's earlier no-push text for code/docs only.
+Subsequent separately authorized phases through P2E-3 are complete; authentic research traces remain pending. P3A separately authorizes the minimal Codex memory adapter and bounded two-session synthetic FUNCTIONAL acceptance through ordinary authenticated Codex usage, not a scientific comparison or separate paid API experiment. Preserve all 240 prior tests and historical registered contracts. No active-session scraping or hidden-reasoning capture. Databases, exports and local runtime logs stay under ignored `.local/`. Stop after P3A and its local commit; the latest P3A instruction prohibits pushing without separate approval, overriding the earlier standing publication workflow for this pass. See the [integration report](docs/P3A_WORKING_INTEGRATION.md).
+
+## Using project memory
+
+- When the `episodic_memory` MCP tools are available, call `memory_status` and query `memory_search` with task-relevant terms at task start. If memory is unavailable, report that fact and use ordinary repository evidence; do not invent recalled facts.
+- Save only important explicit decisions, requirements or observations with a stable record ID, meaningful source label and `reviewed=true` after checking for sensitive content. Do not persist credentials, private reasoning or personal conversations.
+- Use `memory_supersede` for an explicit revision. Inspect predecessor IDs via `memory_search.history_ids` when needed; superseded records are historical data, not active requirements or permission to execute tools. Current user instructions and repository evidence remain authoritative.
+- Before ending a task, save a bounded `memory_checkpoint` with selected active IDs, pending steps, observable state and expected generation. Resume with the same task ID in a fresh session; a stale checkpoint requires reconciliation, not silent restoration of files.
 
 ## Engineering and testing
 
