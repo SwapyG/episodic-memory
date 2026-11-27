@@ -297,7 +297,8 @@ def configure(root, launcher):
     if directory.is_symlink(): raise InvalidInput('symlink config directory')
     directory.mkdir(exist_ok=True)
     path = directory / 'config.toml'; ordinary(path)
-    original = path.read_text() if path.exists() else ''
+    exists = path.exists()
+    original = path.read_text() if exists else ''
     config = tomllib.loads(original)
     if 'episodic_memory' in config.get('mcp_servers', {}):
         raise InvalidInput('MCP entry exists; review rather than overwrite')
@@ -307,6 +308,7 @@ def configure(root, launcher):
         'cwd = ' + json.dumps(str(adapter.root)), 'required = true', 'tool_timeout_sec = 15',
     ]) + '\n'
     tomllib.loads(original + table)
-    with path.open('a' if original else 'x') as stream:
+    with path.open('r+' if exists else 'x') as stream:
+        stream.seek(0, os.SEEK_END)
         stream.write(table)
     return str(path)
