@@ -2,9 +2,9 @@
 
 An independent, local-first, model-agnostic research project investigating how coding agents can retain task-critical information across sessions at lower total cost per successful task, subject to an acceptable task-success rate.
 
-**Status: P3B offline checkpoint repair verified; real-repository live acceptance BLOCKED (2026-11-26).** The Codex adapter now detects changes to tracked repository content when resuming new checkpoints. Session A inspected this real repository, recorded reviewed decisions and checkpointed through MCP. Fresh Session B hit the authenticated Codex usage limit before any tool calls or edits. The parent engineer completed the safe offline repair; this is **not a passed two-session P3B acceptance**. See the [P3B engineering report](docs/P3B_REAL_REPOSITORY_ACCEPTANCE.md).
+**Status: P3B-R fresh-agent retrieval, continuity and code review verified (2026-11-26).** One new Codex process used the real MCP server, recovered the compatible checkpoint and active/superseded decisions, reviewed the committed repair, and passed 22 focused tests plus all 289 offline tests. It made no code changes. The original P3B requirement for an agent-written maintenance change remains open. See the [live closure report](docs/P3B_R_LIVE_ACCEPTANCE.md).
 
-The latest suite passes **289 offline tests**, including all 267 prior tests unchanged. Historical registrations and stored results still verify. [P3A](docs/P3A_WORKING_INTEGRATION.md) remains the verified synthetic two-session functional demonstration. Neither phase establishes memory necessity, comparative task success or lower cost. [P2E-3](docs/P2E_3_RESEARCH_DECISION.md) still requires qualified authentic research evidence. No automatic live retry, paid API fallback or subsequent phase is authorized.
+All 141 tracked files were unchanged through live verification, and historical registrations/results matched. Review also identified a legacy non-Git caller-key compatibility edge; a separate parent probe confirmed empty-config setup failure. Both remain unfixed and are documented for separately authorized maintenance. These findings do not negate the observed Git-backed checkpoint recovery, but passing tests do not establish universal correctness. [P3A](docs/P3A_WORKING_INTEGRATION.md) remains the synthetic functional demonstration; [P3B](docs/P3B_REAL_REPOSITORY_ACCEPTANCE.md) preserves the original blocked-session history. No superiority, commercial readiness, P3C or further model run is authorized.
 
 The implemented runtime uses Python and SQLite with FTS5, runs on demand, and requires no server, GPU, paid service, or private backend. It provides event storage, structured records/retrieval, deterministic byte-bounded context assembly and durable checkpoints. Research harnesses remain separate from the runtime. Future optional model experiments require explicit budgets and approval; the core remains provider-independent.
 
@@ -31,6 +31,7 @@ Reports retain their original phase-specific decisions, limitations and test cou
 | P2E-3 | Source permissions, episode qualification and recovery audit | [Decision](docs/P2E_3_RESEARCH_DECISION.md); authentic multi-session research evidence still missing |
 | P3A | Five Codex MCP tools, local setup and live two-session functional acceptance | [Report](docs/P3A_WORKING_INTEGRATION.md); 267 offline tests and 18 live-task behavioral checks pass; no scientific superiority claim |
 | P3B | Adapter-only tracked-state checkpoint repair, real planning session and offline adversarial checks | [Report](docs/P3B_REAL_REPOSITORY_ACCEPTANCE.md); 289 tests pass; live Session B blocked by usage limit; overall acceptance not passed |
+| P3B-R | One fresh Codex retrieval/resume/review session, with source and test verification | [Report](docs/P3B_R_LIVE_ACCEPTANCE.md); retrieval/continuity/review verified; no agent-written implementation |
 
 The next research need is an explicitly authorized, sanitized session export and independent provenance/completeness review, not another selector by default. The [P2E-1 episode audit](docs/P2E_1_REAL_EPISODES.md) still does not establish a memory failure. The completed P3A functional demonstration does not resolve that research evidence gap or authorize a new campaign.
 
@@ -38,7 +39,7 @@ Versioned source, tests, fixture definitions, registrations and phase documents 
 
 Trace tooling is a separate `episodic_trace` package using only the standard library. Follow the [manual import workflow](docs/P2E_2_TRACE_PROTOCOL.md) before invoking `python3 -m episodic_trace` with `PYTHONPATH=src`. It never intercepts active sessions, reads cited sources automatically, collects hidden reasoning or uploads traces. Synthetic records in its tests validate software only. Imported source exports and trace databases stay local under `.local/`.
 
-At each completed phase, update this README and the phase report, run applicable checks and commit reviewed deliverables. The latest P3B authorization requires a **local commit only; no push without separate approval**, overriding the earlier standing GitHub workflow for this pass. Databases and raw session logs remain local.
+At each completed phase, update this README and the phase report, run applicable checks and commit reviewed deliverables. The latest P3B-R authorization permits **no GitHub push**; reviewed status documentation is committed locally under the standing reporting workflow, overriding the earlier standing GitHub workflow for this pass. Databases and raw session logs remain local.
 
 ## Use memory from Codex
 
