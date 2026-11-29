@@ -59,6 +59,21 @@ def short_id(value):
     text(value, 80)
 
 
+def is_checkpoint_envelope(state):
+    """Classify historical top-level state before strict envelope validation.
+
+    Structural fields or a non-string version marker reserve the envelope path,
+    including incomplete/unsupported envelopes. A string marker alone (possibly
+    with unrelated caller fields) is legacy data. Old bytes have no writer tag:
+    a truncated string-tagged envelope is indistinguishable from that legacy
+    case, and caller use of structural fields is conservatively reserved.
+    This predicate does not certify validity or inspect nested caller state.
+    """
+    return ('repository_state' in state or 'caller_state_json' in state
+            or ('adapter_checkpoint_version' in state
+                and type(state['adapter_checkpoint_version']) is not str))
+
+
 def ordinary(path):
     if any(p.is_symlink() for p in (path, *path.parents)):
         raise InvalidInput('symlink path rejected')
@@ -212,7 +227,7 @@ class Adapter:
                     resumed = store.resume(self.project, episode, head)
                     current = tracked_state(self.root, head)
                     envelope = resumed.checkpoint.caller_state
-                    if 'adapter_checkpoint_version' in envelope:
+                    if is_checkpoint_envelope(envelope):
                         if (set(envelope) != {'adapter_checkpoint_version', 'repository_state', 'caller_state_json'}
                                 or type(envelope['adapter_checkpoint_version']) is not int
                                 or envelope['adapter_checkpoint_version'] != 1
