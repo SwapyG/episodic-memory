@@ -5,8 +5,10 @@ import json
 import os
 from pathlib import Path
 import re
+import stat
 import subprocess
 import sys
+import tempfile
 import tomllib
 
 from episodic_memory import (CheckpointStore, ContextAssembler, EventInput, RecordInput, SourceRef,
@@ -306,15 +308,40 @@ TOOLS = [
 ]
 
 
+def _config_signature(info):
+    return (info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid,
+            info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+
 def configure(root, launcher):
+    """Publish complete TOML on trusted local paths; not a concurrent-writer lock.
+
+    Staging failures leave the destination alone. Existing files use replace;
+    absent files use an exclusive hard-link publication. Last-moment races,
+    process death, ACL/xattr preservation and power-loss durability are outside
+    this contract. A failed unlink after link publication can leave a complete
+    new config and staging file; report the failure rather than undo another
+    writer's possible work.
+    """
     adapter = Adapter(root)
     directory = adapter.root / '.codex'
     if directory.is_symlink(): raise InvalidInput('symlink config directory')
     directory.mkdir(exist_ok=True)
+    directory_identity = directory.stat()
     path = directory / 'config.toml'; ordinary(path)
     exists = path.exists()
-    original = path.read_text() if exists else ''
-    config = tomllib.loads(original)
+    original = b''
+    before = None
+    if exists:
+        with path.open('rb') as stream:
+            before = os.fstat(stream.fileno())
+            ordinary(path)
+            if _config_signature(path.stat()) != _config_signature(before):
+                raise InvalidInput('config changed during setup')
+            original = stream.read()
+            if _config_signature(os.fstat(stream.fileno())) != _config_signature(before):
+                raise InvalidInput('config changed during setup')
+    config = tomllib.loads(original.decode('utf-8'))
     if 'episodic_memory' in config.get('mcp_servers', {}):
         raise InvalidInput('MCP entry exists; review rather than overwrite')
     table = '\n[mcp_servers.episodic_memory]\n' + '\n'.join([
@@ -322,8 +349,50 @@ def configure(root, launcher):
         'args = ' + json.dumps([str(launcher), 'serve', '--root', str(adapter.root)]),
         'cwd = ' + json.dumps(str(adapter.root)), 'required = true', 'tool_timeout_sec = 15',
     ]) + '\n'
-    tomllib.loads(original + table)
-    with path.open('r+' if exists else 'x') as stream:
-        stream.seek(0, os.SEEK_END)
-        stream.write(table)
+    complete = original + table.encode('utf-8')
+    tomllib.loads(complete.decode('utf-8'))
+    if exists:
+        # Preserve validation-before-write-denial behavior; never write here.
+        with path.open('r+b') as writable:
+            if _config_signature(os.fstat(writable.fileno())) != _config_signature(before):
+                raise InvalidInput('config changed during setup')
+            if not before.st_mode & 0o222:
+                raise PermissionError('config is read-only')
+    fd, name = tempfile.mkstemp(prefix='.config-', suffix='.tmp', dir=directory)
+    temporary = Path(name)
+    try:
+        try:
+            stream = os.fdopen(fd, 'wb')
+        except BaseException:
+            os.close(fd)
+            raise
+        with stream:
+            if before is not None:
+                staged = os.fstat(stream.fileno())
+                if (staged.st_uid, staged.st_gid) != (before.st_uid, before.st_gid):
+                    os.fchown(stream.fileno(), before.st_uid, before.st_gid)
+                os.fchmod(stream.fileno(), stat.S_IMODE(before.st_mode))
+            if stream.write(complete) != len(complete):
+                raise OSError('incomplete config write')
+            stream.flush()
+            os.fsync(stream.fileno())
+        # Detect changes observable before publication, not a compare-and-swap.
+        ordinary(path)
+        current_directory = directory.stat()
+        if (current_directory.st_dev, current_directory.st_ino) != (
+                directory_identity.st_dev, directory_identity.st_ino):
+            raise InvalidInput('config directory changed during setup')
+        if exists:
+            with path.open('rb') as current:
+                if (_config_signature(os.fstat(current.fileno())) != _config_signature(before)
+                        or current.read() != original
+                        or _config_signature(path.stat()) != _config_signature(before)):
+                    raise InvalidInput('config changed during setup')
+            os.replace(temporary, path)
+            temporary = None  # No fallible cleanup after successful replacement.
+        else:
+            os.link(temporary, path)  # Fails if any competing destination exists.
+    finally:
+        if temporary is not None:
+            temporary.unlink()
     return str(path)
