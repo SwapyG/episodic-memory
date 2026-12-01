@@ -28,8 +28,12 @@ def serve(adapter, incoming=None, outgoing=None):
             request = json.loads(raw, object_pairs_hook=pairs, parse_constant=lambda _: (_ for _ in ()).throw(InvalidInput('nonfinite')))
             if type(request) is not dict or request.get('jsonrpc') != '2.0' or type(request.get('method')) is not str:
                 raise InvalidInput('invalid request')
-            rid = request.get('id')
-            if rid is not None and type(rid) not in (str, int): raise InvalidInput('invalid id')
+            request_id = request.get('id')
+            if request_id is not None and type(request_id) not in (str, int): raise InvalidInput('invalid id')
+            if type(request_id) is str:
+                request_id.encode('utf-8')
+            # Keep error correlation null until the ID is safe to serialize.
+            rid = request_id
             method = request['method']; params = request.get('params', {})
             if 'id' not in request:
                 if method.startswith('notifications/'): continue
