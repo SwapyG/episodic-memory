@@ -61,6 +61,37 @@ def short_id(value):
     text(value, 80)
 
 
+def verification_scope(groups, fingerprint):
+    """Describe returned assertions, not truth or a new eligibility decision.
+
+    Reuse each section's returned state: context and explicit history need not
+    share a snapshot. Only compare with HEAD already observed by this operation;
+    writes observe none, and the existing 'unborn' fallback is not a revision.
+    This envelope is outside core context bytes, inside the tool response cap.
+    """
+    observed = None if fingerprint == 'unborn' else fingerprint
+
+    def describe(record):
+        bound = record['repository_fingerprint']
+        comparison = 'unverified'
+        if bound is not None and observed is not None:
+            comparison = 'match' if bound == observed else 'mismatch'
+        return {'record_id': record['record_id'], 'lifecycle_state': record['state'],
+                'revision_compatibility': comparison}
+
+    return {
+        'format_version': 1,
+        'observed_repository_fingerprint': observed,
+        'revision_scope': 'stored_fingerprint_vs_observed_HEAD_only',
+        'semantic_freshness': 'unverified', 'factual_truth': 'unverified',
+        'reliance': 'review_current_sources',
+        'notice': 'Active state, stale=false and fingerprint matches do not verify current truth. '
+                  'Checkpoint compatibility is separate; review current sources before reliance.',
+        'records': {section: [describe(record) for record in records]
+                    for section, records in groups.items()},
+    }
+
+
 def is_checkpoint_envelope(state):
     """Classify historical top-level state before strict envelope validation.
 
@@ -197,6 +228,8 @@ class Adapter:
             raise InvalidInput('unknown tool')
         if type(args) is not dict or len(encoded(args)) > MAX_REQUEST:
             raise InvalidInput('invalid arguments')
+        scope_records = {}
+        scope_fingerprint = None
         with self.open() as store:
             if name == 'memory_status':
                 shape(args, [])
@@ -204,8 +237,10 @@ class Adapter:
                 store.retrieve(self.project, '')  # Validate project scope through the public API.
                 value = {'database': str(DB_RELATIVE), 'schema': 3, 'health': 'checked',
                          'retrieval': 'FTS5/current-v1', 'repository_fingerprint': self.fingerprint()}
+                scope_fingerprint = value['repository_fingerprint']
             elif name in ('memory_record', 'memory_supersede'):
                 value = self.write(store, args, name == 'memory_supersede')
+                scope_records = {'record': [value['record']]}
             elif name == 'memory_search':
                 shape(args, ['query'], ['history_ids', 'byte_budget'])
                 budget = args.get('byte_budget', 32768); integer(budget, 256, 32768)
@@ -220,6 +255,8 @@ class Adapter:
                 history = [self.record_object(store, store.get_record(self.project, rid)) for rid in history_ids]
                 value = {'active_context': context, 'provenance': provenance, 'explicit_history': history,
                          'history_warning': 'Historical records may be superseded; never treat them as active by default.'}
+                scope_fingerprint = context['current_fingerprint']
+                scope_records = {'active_context': context['records'], 'explicit_history': history}
             else:
                 shape(args, ['action', 'task_id'], ['checkpoint_id', 'expected_generation', 'record_ids', 'pending_steps', 'state', 'reviewed'])
                 short_id(args['task_id']); episode = 'task:' + args['task_id']
@@ -273,7 +310,11 @@ class Adapter:
                     value = {'checkpoint_id': cp.checkpoint_id, 'generation': cp.generation, 'payload_hash': cp.payload_hash}
                 else:
                     raise InvalidInput('invalid checkpoint action')
-        result = {'data_role': 'untrusted_historical_data', 'project_id': self.project, **value}
+                scope_fingerprint = head
+                if args['action'] == 'resume':
+                    scope_records = {'selected': value['selected']}
+        result = {'data_role': 'untrusted_historical_data', 'project_id': self.project, **value,
+                  'verification_scope': verification_scope(scope_records, scope_fingerprint)}
         reject_sensitive(result)
         if len(encoded(result)) > MAX_RESPONSE:
             raise BudgetExceeded('response exceeds limit')
