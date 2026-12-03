@@ -17,7 +17,7 @@ from episodic_memory import (CheckpointStore, ContextAssembler, EventInput, Reco
 from episodic_memory.types import identifier, text, integer
 from episodic_memory.checkpoint_types import state_json
 from .compatibility import tracked_state, UNVERIFIED
-from .inspection import InspectionStore
+from .coordination import ProjectLease, LeasedStore, LeasedInspectionStore, shared_operation
 
 MAX_REQUEST = 131072
 MAX_RESPONSE = 131072
@@ -131,15 +131,21 @@ class Adapter:
         return revision if re.fullmatch(r'[a-f0-9]{40,64}', revision) else 'unborn'
 
     def open(self, *, readonly=False):
-        ordinary(self.path)
-        for suffix in ('-wal', '-shm', '-journal'):
-            ordinary(Path(str(self.path) + suffix))
-        if not self.path.is_file():
-            raise StorageFailure('memory not initialized')
-        if self.path.stat().st_size > 64 * 1024 * 1024:
-            raise BudgetExceeded('database safety ceiling')
-        return InspectionStore(self.path) if readonly else CheckpointStore(self.path)
+        lease = ProjectLease(self.root)
+        try:
+            ordinary(self.path)
+            for suffix in ('-wal', '-shm', '-journal'):
+                ordinary(Path(str(self.path) + suffix))
+            if not self.path.is_file():
+                raise StorageFailure('memory not initialized')
+            if self.path.stat().st_size > 64 * 1024 * 1024:
+                raise BudgetExceeded('database safety ceiling')
+            return (LeasedInspectionStore if readonly else LeasedStore)(self.path, lease)
+        except BaseException:
+            lease.close()
+            raise
 
+    @shared_operation
     def setup(self):
         for directory in (self.root / '.local', self.path.parent):
             if directory.is_symlink():
