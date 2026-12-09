@@ -235,3 +235,7 @@ def main():
     result = maintain(args.root, confirm=args.confirm, quiescent=args.quiescent)
     print(encoded(result).decode())
     return 3 if result['status'] == 'partial_failure' else (2 if result['status'] == 'refused' else 0)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

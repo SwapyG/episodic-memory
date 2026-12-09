@@ -5,6 +5,10 @@ launch an alpha**. The [P4I gate](P4I_INTEGRATED_DEVELOPER_READINESS_GATE.md)
 qualifies supervised, single-user use with disposable or sanitized data on
 the tested local macOS environment. No production support, unattended use,
 shared-host isolation, legal compliance or efficiency claim is established.
+P6D prepared a separate synthetic local environment; the
+[readiness report](P6D_PRIVATE_ALPHA_READINESS.md) describes its receipt and
+the explicit authorization and client-tool boundaries required before any
+authenticated session.
 
 ## Prerequisites and installation boundary
 
@@ -17,11 +21,34 @@ require POSIX directory `flock`, byte-range locks, `O_DIRECTORY`, `O_NOFOLLOW`,
 Reset additionally requires effective-UID ownership and no group/world write
 bits on selected project/storage directories; use trusted parents too.
 
-The tested installation is **execution from a retained source checkout**.
-There are no third-party runtime dependencies. A fresh stdlib venv without
-pip or system site packages worked; wheel building/package installation was
-not tested. Setuptools is a build dependency only. Do not install packages
-or start model sessions to perform the offline checks below.
+Both retained source and a locally installed wheel have been tested in the
+specified local environment. There are no declared third-party runtime
+dependencies; setuptools is build-only. The earlier failed build and later
+resolution remain dated in the [P6B report](P6B_PACKAGING_AND_INSTALLATION_VERIFICATION.md).
+
+P6B-R subsequently built and installed a local wheel on macOS arm64 with
+Python 3.14.5; see the [verification report](P6B_PACKAGING_AND_INSTALLATION_VERIFICATION.md)
+for artifact hashes and limitations. With an already available verified local
+wheel, this is the tested installation pattern (replace paths with your own
+new private disposable directories; do not overwrite existing state):
+
+```sh
+python3 -m venv /path/to/new-private-venv
+/path/to/new-private-venv/bin/python -m pip --isolated install --no-index --no-deps /path/to/episodic_memory_runtime-0.4.0-py3-none-any.whl
+/path/to/new-private-venv/bin/python -m episodic_memory_codex setup --root /path/to/disposable-project --configure
+```
+
+The installed configuration uses `-m episodic_memory_codex.launcher` and
+holds the cooperative lifetime lease. Inspect the generated project-local
+configuration before use. The wheel is local, not published, and no wider
+platform support or independently verified upstream dependency provenance is
+claimed. The remaining source-checkout instructions below continue to apply
+to a retained source tree.
+
+The wheel currently includes research Python packages in addition to the
+runtime; a narrower distribution policy has not been approved. Archive privacy
+checks were bounded, and the owner-provided build dependency's upstream
+provenance was not independently verified. No package has been published.
 
 For a new, explicitly approved disposable practice project, from the reviewed
 tool checkout, set these variables in the same shell:
@@ -46,8 +73,8 @@ commit the practice source/notebook before taking that checkpoint.
 
 Setup initializes schema 3 at `PROJECT/.local/episodic-memory/memory.db` and
 writes project-local `.codex/config.toml` only with `--configure`. Inspect that
-TOML: the interpreter, `scripts/codex_memory.py`, root and cwd must be the
-reviewed absolute paths. No global config or credentials are needed. Project
+TOML: the interpreter, source launcher or installed module, root and cwd must
+match the reviewed project and environment. No global config or credentials are needed. Project
 identity is `codex:` plus SHA-256 of the absolute root path; moving a project
 does not transparently move its namespace. Existing schema 1/2 stores are
 not silently migrated. Repeated `--configure` rejects an existing entry for
@@ -57,11 +84,12 @@ the [P4B tested limits](P4B_CONFIG_ATOMIC_REPAIR.md).
 
 ## Start, verify and stop the correct process
 
-Use **`scripts/codex_memory.py serve --root PROJECT`**, as generated in the
-configuration. It holds the project lease for its entire lifetime, including
-idle time. Direct `python -m episodic_memory_codex serve` and embedded `serve`
-do not have that lifetime protection, although current adapter connections
-still acquire leases. Do not use those alternatives for the proposed alpha.
+Use the configured source `scripts/codex_memory.py serve --root PROJECT` or
+installed `python -m episodic_memory_codex.launcher serve --root PROJECT`.
+Each holds the cooperative project lease throughout the server lifetime,
+including idle time. Direct `python -m episodic_memory_codex serve` and
+embedded `serve` do not hold that lifetime lease. The lease does not confine
+uncooperative processes or authenticated client tools.
 
 For a model-free disposable smoke check, send actual MCP messages and EOF:
 
@@ -105,7 +133,7 @@ checkpoint fields below must also be respected. Unknown fields are rejected.
 | `memory_status` | `{}`; DB/retrieval health and selected project HEAD, not truth/completeness certification |
 | `memory_record` | `record_id`, `kind` (`decision`, `requirement`, `observation`), `text`, `source_ref`, `reviewed=true`; optional `polarity` (`affirmed`, `negated`, `unknown`). Save only explicit reviewed content; exact same-ID replay is safe, changed content conflicts |
 | `memory_supersede` | The same write fields plus predecessor `supersedes`; use a new ID. Preserves old text/source/lineage and removes old record from ordinary active retrieval |
-| `memory_search` | Required `query`, optional `history_ids` (at most five known IDs), `byte_budget` (256–32768, default 32768). Active context and explicit history are distinct |
+| `memory_search` | Required `query`, optional `history_ids` (at most five known IDs), `byte_budget` (256–32768, default 32768), and `miss_guidance` (boolean, default false). Active context and explicit history are distinct |
 | `memory_checkpoint` | Resume: only `action="resume"`, `task_id`. Save: `action="save"`, `task_id`, `checkpoint_id`, `expected_generation` (0 initially), `record_ids`, `pending_steps`, object `state`, `reviewed=true` |
 | `memory_inventory` | Optional `state` (`all`, `active`, `provisional`, `superseded`), `limit` (1–50, default 50), `order="record_id_asc"`, `cursor`, `byte_budget` (1024–131072). Returns metadata only, not bodies or a total count |
 | `memory_inspect` | Exact required `record_id`; optional `byte_budget` (1024–131072). Returns historical body, opaque labels and direct predecessor/successor IDs, not recursive history or automatically fetched source |
@@ -133,6 +161,23 @@ work; automatic completion detection and automatic freshness updates do not
 exist. A notebook/source search may be sufficient without episodic memory.
 
 ### Retrieval, inventory and freshness
+
+To request manual recovery guidance, include `"miss_guidance": true` in a
+`memory_search` call. The optional `miss_guidance` response appears only
+when no active record was packed into the context; it also advises checking
+byte-budget omissions. It is absent by default and on nonempty contexts.
+It does not run another search or inventory, does not imply a record exists
+or that information is absent, and does not verify historical assertions.
+Guidance counts against the outer tool-response limit, not the context budget;
+an oversized response fails rather than being truncated.
+
+For example, after a successful empty search for `snapshots`, choose an
+appropriate literal term such as `snapshot` manually. If needed, page
+`memory_inventory` within its limit and follow `next_cursor` even on an
+empty filtered page. Inspect a known ID with `memory_inspect`, checking its
+state and provenance; compare the assertion with an authorized original source.
+If no source establishes the answer, leave it uncertain. These examples do not
+guarantee that either query matches a particular project.
 
 Search ANDs literal text terms; no stemming, semantic matching, ID or source-
 label index. In the P4I fixture, `delays`, a full question, `cap-v2` and a
@@ -184,6 +229,15 @@ patch stored state, silently restore files or retry around a generation
 conflict. There is no automatic safe merge of conflicting continuation state.
 
 ## Owner-controlled retirement: disposable example only
+
+For installed packages, preview with
+`/path/to/venv/bin/python -m episodic_memory_codex.reset --root /path/to/project`.
+The source-checkout script below remains supported. Both call the same guarded
+implementation; neither is an MCP tool. Preview, stop all users, independently
+inspect the target and token, then manually confirm only if the owner
+authorizes the exact target. Never automate real-user confirmation. Backups and
+external retained copies remain, reset is not secure erasure, and cooperative
+locking is not universal process confinement.
 
 Read the [P4H safety contract](P4H_OWNER_CONTROLLED_PROJECT_RESET.md). Stop
 **all** selected-project users, including old/alternative launchers, scripts,

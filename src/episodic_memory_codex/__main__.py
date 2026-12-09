@@ -80,7 +80,8 @@ def main():
         if args.command == 'setup':
             result = adapter.setup()
             if args.configure:
-                result['config'] = configure(args.root, Path(__file__).resolve().parents[2] / 'scripts/codex_memory.py')
+                launcher = Path(__file__).resolve().parents[2] / 'scripts/codex_memory.py'
+                result['config'] = configure(args.root, launcher if launcher.is_file() else None)
         else:
             result = adapter.call(args.tool, json.loads(args.arguments, object_pairs_hook=pairs))
         print(encoded(result).decode())

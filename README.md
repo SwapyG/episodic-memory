@@ -2,7 +2,15 @@
 
 An independent, local-first, model-agnostic research project investigating how coding agents can retain task-critical information across sessions at lower total cost per successful task, subject to an acceptable task-success rate.
 
-**Status: P5B external-repository engineering qualification completed locally (2026-12-05); agent-assisted pilot BLOCKED pending human record approval and demonstrated model/resource controls.** The [qualification report](docs/P5B_EXTERNAL_REPOSITORY_QUALIFICATION.md) records a pinned Click clone, isolated environment, **2,627 existing tests passed / 25 skipped / 1 xfailed**, issue #3016 reproduction, a frozen local enhancement contract and six read-only calls against a separate empty memory store. No solution or additional model session was run. The [P5A protocol](docs/P5A_PRIVATE_ALPHA_PROTOCOL.md) and [blank worksheet](docs/P5A_SESSION_OBSERVATION_TEMPLATE.md) remain unchanged. P4I's 438 runtime tests and 54 integration assertions remain prior evidence, not P5B reruns. Follow the [operator guide](docs/PRIVATE_ALPHA_OPERATOR_GUIDE.md). Original source/tests, memory/configuration and P4G/P4I user edits remain preserved. No push, release or efficiency claim follows.
+For the local runtime-only distribution candidate and a model-free example, see
+the [developer quickstart](docs/DEVELOPER_QUICKSTART.md) and
+[candidate report](docs/P7A_DISTRIBUTION_CANDIDATE.md). Candidate artifacts are
+local-only and are not included in this repository; package inclusion and
+licensing remain owner decisions.
+
+**Status: a local synthetic private-alpha environment is prepared; any live authenticated session needs separate authorization and a client-access assessment.** Source-checkout and locally installed wheel workflows have exercised the seven-tool lifecycle, restart and checkpoint handling; optional retrieval-miss guidance is available. The current offline suite passed **469 tests**. A local wheel and source distribution exist, with limited provenance, privacy and platform verification. See [P6D readiness](docs/P6D_PRIVATE_ALPHA_READINESS.md), [P6C lifecycle](docs/P6C_DEVELOPER_ONBOARDING_AND_LIFECYCLE.md) and [P6B packaging](docs/P6B_PACKAGING_AND_INSTALLATION_VERIFICATION.md). No release or causal efficiency claim follows; P5C scientific evaluation remains unauthorized.
+
+Historical P5B Click work is closed: its frozen v1 acceptance was 22/23 and owner-corrected v2 was 23/23; retrieval influence was not measured. See [P5B closure](docs/P5B_CLOSURE.md) for the separate results and privacy limitations. The [P5A protocol](docs/P5A_PRIVATE_ALPHA_PROTOCOL.md) and [blank worksheet](docs/P5A_SESSION_OBSERVATION_TEMPLATE.md) remain historical documents.
 
 P3B-FINAL passed the agent-written maintenance gate for one setup task, and P3B-LEGACY passed within its supported compatibility scope. In P3B-FINAL, a second Codex process used the project MCP server to retrieve the first process's memory and resume its checkpoint before writing regression tests and fixing setup for an existing empty `.codex/config.toml`. The report records 10 focused and 299 offline tests passing. [P3B-FINAL report](docs/P3B_FINAL_AGENT_ACCEPTANCE.md)
 
@@ -54,6 +62,13 @@ Reports retain their original phase-specific decisions, limitations and test cou
 | P4I | Registered integrated usability/readiness assessment and consolidated operator guide | [Report](docs/P4I_INTEGRATED_DEVELOPER_READINESS_GATE.md), [registration](docs/P4I_ASSESSMENT_REGISTRATION.md); 54 integration assertions / 438 unchanged tests pass; conditional supervised-alpha readiness, separate launch authorization required |
 | P5A | Prospective owner-operated private-alpha protocol and blank session worksheet | [Protocol](docs/P5A_PRIVATE_ALPHA_PROTOCOL.md); documentation/readiness inspection only, no pilot or new runtime test run; actual project/task and P5B launch approval outstanding |
 | P5B | Executed Click qualification, wrapping reproduction, prospective local acceptance and isolated memory onboarding | [Report](docs/P5B_EXTERNAL_REPOSITORY_QUALIFICATION.md); 2,627 baseline / 47 focused tests pass; proposed feature oracle 3 pass / 20 expected failures; six read-only memory calls; no implementation, memory write or agent pilot |
+| P5B closure | Local Click implementation and corrected acceptance | [Closure](docs/P5B_CLOSURE.md); historical v1 22/23, corrected v2 23/23; memory influence not measured |
+| P5C | Experimental design, feasibility and corpus qualification | [Design](docs/P5C_EXPERIMENT_DESIGN.md), [qualification](docs/P5C_CORPUS_QUALIFICATION_DECISION.md); no independently qualified families or authorized comparison |
+| P6A | Optional retrieval-miss guidance | [Report](docs/P6A_RETRIEVAL_MISS_REPORT.md); literal ranking unchanged |
+| P6B / P6C | Local distribution and developer lifecycle verification | [Packaging](docs/P6B_PACKAGING_AND_INSTALLATION_VERIFICATION.md), [lifecycle](docs/P6C_DEVELOPER_ONBOARDING_AND_LIFECYCLE.md); bounded platform and privacy evidence |
+| P6D | Synthetic private-alpha preparation | [Readiness](docs/P6D_PRIVATE_ALPHA_READINESS.md); authenticated client boundaries remain unverified |
+| P6E | Installed owner-reset integration | [Closure](docs/P6E_INSTALLED_RESET_ENGINEERING_CLOSURE.md); no multi-session memory evaluation |
+| P7A | Staged runtime-only distribution candidate | [Report](docs/P7A_DISTRIBUTION_CANDIDATE.md); local artifacts only, licence and inclusion decisions pending |
 
 The configuration-write defect remains repaired in its tested scope. P4C qualified a different transport defect, now repaired in P4D. The P4C comparison is closed: its isolation/spending controls and scientific-value limitations remain unresolved. P4F, P4G and P4H complete the three scoped P4E engineering recommendations. Authorization to implement reset did not authorize resetting the original project store. No alpha launch, live comparison or release is authorized by the readiness assessment. All needed task information is available from repository/Git/reports, so memory necessity and efficiency remain unproven. Broader research still needs authentic evidence and independent provenance/completeness review. The [P2E-1 episode audit](docs/P2E_1_REAL_EPISODES.md) still does not establish a memory failure. The completed P3A functional demonstration does not resolve that research evidence gap or authorize a new campaign.
 
@@ -61,7 +76,10 @@ Versioned source, tests, fixture definitions, registrations and phase documents 
 
 Trace tooling is a separate `episodic_trace` package using only the standard library. Follow the [manual import workflow](docs/P2E_2_TRACE_PROTOCOL.md) before invoking `python3 -m episodic_trace` with `PYTHONPATH=src`. It never intercepts active sessions, reads cited sources automatically, collects hidden reasoning or uploads traces. Synthetic records in its tests validate software only. Imported source exports and trace databases stay local under `.local/`.
 
-P3B-FINAL, P3B-LEGACY, P4A, P4B-PREP, P4B-CONFIG-ATOMIC, P4C qualification, P4C-PREDISPATCH, P4C-V2, P4D, P4E, P4F, P4G, P4H, P4I, P5A and P5B record local-only work under their phase scopes. The current P5B scope and standing local reporting workflow permit a reviewed local documentation commit and **no GitHub push**. This README describes this checkout, not a verified remote update. Databases and private receipts remain ignored and local. Further phases and live runs require separate authorization.
+Historical reports describe the permissions and evidence available in their
+original phases. Local databases, private receipts and generated artifacts stay
+ignored and are not included in Git. Further live runs and research phases
+require separate authorization.
 
 ## Use memory from Codex
 
@@ -74,7 +92,7 @@ python3 scripts/codex_memory.py setup --root . --configure
 codex mcp get episodic_memory --json
 ```
 
-Review the generated project-local `.codex/config.toml`, then open a fresh Codex session in the trusted project. Successful setup preserves unrelated configuration and refuses to overwrite an existing `episodic_memory` entry; it is already configured in this working copy. No global settings or credentials are written. Configuration contains local absolute paths and stays ignored alongside `.local/episodic-memory/memory.db`.
+Review the generated project-local `.codex/config.toml` before using it in a trusted project. Successful setup preserves unrelated configuration and refuses to overwrite an existing `episodic_memory` entry. No global settings or credentials are written. Configuration contains local absolute paths and stays ignored alongside `.local/episodic-memory/memory.db`. A live authenticated session requires its own approved data, provider and tool boundaries.
 
 P4B-CONFIG-ATOMIC repairs the reproduced partial-append failure using a complete sibling file and atomic publication on the tested local filesystem. Existing POSIX mode/owner are retained; new files use mode 0600. Repeated setup still rejects an existing MCP entry without changing it. Final-check races, ACL/extended-metadata preservation, cleanup failures and process/power-loss durability remain outside the established guarantee. The real project config and memory database were unchanged during verification. [Safety contract and tests](docs/P4B_CONFIG_ATOMIC_REPAIR.md)
 
@@ -82,7 +100,7 @@ Ask Codex to check `memory_status`, query `memory_search`, save an explicit revi
 
 Use `memory_inventory` to discover metadata without a text query: `limit` is 1–50 (default 50), and `state` selects `all`, `active`, `provisional` or `superseded`. Follow `next_cursor` until `exhausted=true`, keeping the same filter; a filtered page can be empty and still have a continuation. Each page has its own snapshot. Use `memory_inspect` with an exact `record_id` for the body, opaque source labels and direct lineage. Both are read-only and make no HEAD comparison; their P4F scope remains unverified. The optional `byte_budget` covers the entire tool-data response, up to 131,072 UTF-8 bytes; oversized results fail without truncation. See the [interface contract and limits](docs/P4G_MEMORY_INVENTORY_AND_INSPECTION.md).
 
-Whole-store retirement is a separate owner command, not an MCP tool: `python3 scripts/codex_memory_reset.py --root <selected-project>` previews without deleting. Execution additionally requires the exact preview token and an explicit stopped-user attestation. Read the [reset safety contract](docs/P4H_OWNER_CONTROLLED_PROJECT_RESET.md) first. Nonempty WAL, recovery-needed journals, foreign-project stores, unsafe paths and known conflicts are refused. New adapter connections/setup and the configured STDIO launcher participate in cooperative leases; older or uncooperative processes still require owner coordination. Configuration and backups remain; reinitialization uses separate explicit setup. This is not secure erasure.
+Whole-store retirement is a separate owner command, not an MCP tool: `python3 scripts/codex_memory_reset.py --root <selected-project>` or the installed `/path/to/venv/bin/python -m episodic_memory_codex.reset --root <selected-project>` previews without deleting. Execution additionally requires explicit owner authorization, the reviewed exact preview token and a stopped-user attestation. Read the [reset safety contract](docs/P4H_OWNER_CONTROLLED_PROJECT_RESET.md) first. Nonempty WAL, recovery-needed journals, foreign-project stores, unsafe paths and known conflicts are refused. Cooperative leases are not universal process confinement; the owner must coordinate other users. Configuration, backups and external retained copies remain; reinitialization uses separate explicit setup. This is not secure erasure.
 
 Search currently ANDs literal text terms; it does not index record IDs or source labels and does not perform stemming or semantic matching. Start with a specific term, inspect sources after misses, and explicitly supersede changed guidance. Active status and a null record fingerprint do not certify current truth. MCP responses now include `verification_scope`: even a fingerprint match does not verify semantic freshness or factual truth. This metadata counts toward the total response cap, outside the unchanged context-packing budget. Follow the [source-review and supersession workflow](docs/P4F_MEMORY_FRESHNESS.md) before relying on changed guidance. P4B-PREP corrected two known obsolete records; it did not add automatic status detection.
 
@@ -124,7 +142,7 @@ Defaults: 65536 UTF-8 payload bytes, 100 events per batch, 3000 ms busy timeout.
 
 Database ownership is enforced with foreign keys; accepted events have no public update/delete API. Raw SQLite access can still change files. SHA-256 payload hashes are checked on event read/replay but do not authenticate data or cover all metadata. WAL/FULL settings and local process-kill tests do not guarantee durability across power loss or every filesystem. Caller input is stored verbatim: redact secrets before calling the API; this runtime supplies no automatic redactor.
 
-Packaging metadata uses setuptools as a build-only dependency. It is not installed in the observed environment; wheel build/installation was not attempted. Source-tree import and execution need no installation, network, or build backend.
+Packaging metadata uses setuptools as a build-only dependency. A local wheel was built and installed offline in the tested macOS/Python environment; see the [P6B report](docs/P6B_PACKAGING_AND_INSTALLATION_VERIFICATION.md) for historical failures, artifact identities and remaining provenance/privacy limits. Source-tree execution needs no installation, network, or build backend.
 
 For a new records-capable database (run with `PYTHONPATH=src`):
 

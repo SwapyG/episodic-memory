@@ -1,3 +1,5 @@
+\
+
 # P4I — integrated developer usability and alpha readiness gate
 
 2026-12-03, Australia/Perth. **CONDITIONAL GO** for a separately authorized,
@@ -84,17 +86,17 @@ documentation correction; old reports and the user's P4G edit are untouched.
 
 Actual child PIDs in launch order:
 
-| Session / probe | PID | Observation |
-| --- | ---: | --- |
-| A | 94160 | Seven-tool discovery, fresh formation/checkpoint, configured idle lease |
-| B | 94170 | Fresh inventory/search/inspection and exact continuation |
-| C | 94183 | Changed-source rejection, reviewed supersession/new checkpoint |
-| Inspection | 94206 | Historical discovery, pagination, budget failures |
-| Reinitialized | 94213 | Empty health, old data absent, new reviewed write |
-| Alternative launcher | 94219 | Idle direct module permits preview; no deletion attempted |
-| Native diagnostic fixture | 94231 | Bound record, foreign reference, page mutation and response guard |
-| Before source reload | 94235 | Disposable edited source does not change imported process |
-| After source reload | 94238 | New process sees the disposable source marker |
+| Session / probe           |   PID | Observation                                                             |
+| ------------------------- | ----: | ----------------------------------------------------------------------- |
+| A                         | 94160 | Seven-tool discovery, fresh formation/checkpoint, configured idle lease |
+| B                         | 94170 | Fresh inventory/search/inspection and exact continuation                |
+| C                         | 94183 | Changed-source rejection, reviewed supersession/new checkpoint          |
+| Inspection                | 94206 | Historical discovery, pagination, budget failures                       |
+| Reinitialized             | 94213 | Empty health, old data absent, new reviewed write                       |
+| Alternative launcher      | 94219 | Idle direct module permits preview; no deletion attempted               |
+| Native diagnostic fixture | 94231 | Bound record, foreign reference, page mutation and response guard       |
+| Before source reload      | 94235 | Disposable edited source does not change imported process               |
+| After source reload       | 94238 | New process sees the disposable source marker                           |
 
 These are controller-observed OS PIDs, not public MCP fields or model sessions.
 Every owned server exited successfully on stdin EOF, with no trailing stdout
@@ -171,12 +173,12 @@ and backup bytes were unchanged. Separate public setup and a fresh server
 verified healthy empty inventory, old exact-ID/task rejection (`InvalidInput`
 for the now-missing task episode), and successful new reviewed formation.
 
-| Retained backup observation | Value |
-| --- | --- |
-| Events / records / supersessions / checkpoints | 4 / 4 / 1 / 2 |
-| Main backup SHA-256 | `aa2c4b8dd1feceffb403caf728e4e72e1cbb0b38a75be958b2eb61c9fb778cdd` |
-| Logical dump SHA-256 | `c3b5eb533746a5a6f1ba4b9a1332ca183a3efb91de37de881d81fbe885669422` |
-| Preview / confirmed reset local subprocess time | 51.847 / 52.286 ms |
+| Retained backup observation                     | Value                                                              |
+| ----------------------------------------------- | ------------------------------------------------------------------ |
+| Events / records / supersessions / checkpoints  | 4 / 4 / 1 / 2                                                      |
+| Main backup SHA-256                             | `aa2c4b8dd1feceffb403caf728e4e72e1cbb0b38a75be958b2eb61c9fb778cdd` |
+| Logical dump SHA-256                            | `c3b5eb533746a5a6f1ba4b9a1332ca183a3efb91de37de881d81fbe885669422` |
+| Preview / confirmed reset local subprocess time | 51.847 / 52.286 ms                                                 |
 
 Supersession preserves history; reset removes selected active paths; independent
 copies remain. No secure erasure, multi-unlink atomicity, universal concurrency
@@ -186,20 +188,20 @@ is target binding, not human authentication.
 
 ## Negative scenarios, retrieval and usability
 
-| Registered condition | New integration outcome |
-| --- | --- |
-| Cooperating server active | Preview refused `StorageBusy`; no removals |
-| Obsolete token after reviewed write | Refused `InvalidInput`; artifact identities/bytes unchanged |
-| Confirmation without quiescence | Refused `InvalidInput`; no removals |
-| Synthetic nonempty WAL / unsupported layout | Preview refused `InvalidInput`; layout retained unchanged for review, not repaired; not a new OS-crash recovery test |
-| Stale Git checkpoint | `StaleCheckpoint`, followed by explicit review/new generation |
-| Foreign-project exact inspection | `ProjectMismatch`; no foreign body/source exposed |
-| Inventory and inspection at insufficient 1024-byte budget | `BudgetExceeded`, no partial success; subsequent calls work |
-| Empty active page with continuation | First examined cap-v1 is superseded; empty page correctly continues |
-| Alternative launcher | Idle preview permitted, no lifetime exclusion claim and no deletion |
-| Source-label/ID/plural/full-question search | Four literal misses; exact `delay` succeeds deterministically |
-| Between-page insertion | Insert before boundary is absent from continuation; later insert appears; no cross-page snapshot |
-| Sensitive native response | Payload-free `InvalidInput`; subsequent status succeeds |
+| Registered condition                                      | New integration outcome                                                                                              |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Cooperating server active                                 | Preview refused `StorageBusy`; no removals                                                                           |
+| Obsolete token after reviewed write                       | Refused `InvalidInput`; artifact identities/bytes unchanged                                                          |
+| Confirmation without quiescence                           | Refused `InvalidInput`; no removals                                                                                  |
+| Synthetic nonempty WAL / unsupported layout               | Preview refused `InvalidInput`; layout retained unchanged for review, not repaired; not a new OS-crash recovery test |
+| Stale Git checkpoint                                      | `StaleCheckpoint`, followed by explicit review/new generation                                                        |
+| Foreign-project exact inspection                          | `ProjectMismatch`; no foreign body/source exposed                                                                    |
+| Inventory and inspection at insufficient 1024-byte budget | `BudgetExceeded`, no partial success; subsequent calls work                                                          |
+| Empty active page with continuation                       | First examined cap-v1 is superseded; empty page correctly continues                                                  |
+| Alternative launcher                                      | Idle preview permitted, no lifetime exclusion claim and no deletion                                                  |
+| Source-label/ID/plural/full-question search               | Four literal misses; exact `delay` succeeds deterministically                                                        |
+| Between-page insertion                                    | Insert before boundary is absent from continuation; later insert appears; no cross-page snapshot                     |
+| Sensitive native response                                 | Payload-free `InvalidInput`; subsequent status succeeds                                                              |
 
 The four miss probes were registered contrasts, not outcome-adaptive query
 optimization. They require additional inspection/source work, not semantic
@@ -238,16 +240,16 @@ that human time and initial discovery effort were **NOT_MEASURED**.
 All measurements below come from the single registered attempt, including
 negative diagnostics. Canonical tool-data bytes and MCP wire bytes differ.
 
-| Public tool | Calls | Expected tool errors | Data bytes | P4F incremental bytes | Summed round-trip ms |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Status | 7 | 0 | 5346 | 3239 | 75.103 |
-| Search | 10 | 0 | 14691 | 5691 | 106.769 |
-| Record | 6 | 1 | 6062 | 2607 | 24.348 |
-| Supersede | 1 | 0 | 1218 | 519 | 2.290 |
-| Checkpoint | 6 | 2 | 7267 | 2222 | 215.475 |
-| Inventory | 24 | 2 | 22132 | 10805 | 63.461 |
-| Inspect | 7 | 4 | 4709 | 1561 | 14.992 |
-| **Total** | **61** | **9** | **61425** | **26644** | **502.437** |
+| Public tool |  Calls | Expected tool errors | Data bytes | P4F incremental bytes | Summed round-trip ms |
+| ----------- | -----: | -------------------: | ---------: | --------------------: | -------------------: |
+| Status      |      7 |                    0 |       5346 |                  3239 |               75.103 |
+| Search      |     10 |                    0 |      14691 |                  5691 |              106.769 |
+| Record      |      6 |                    1 |       6062 |                  2607 |               24.348 |
+| Supersede   |      1 |                    0 |       1218 |                   519 |                2.290 |
+| Checkpoint  |      6 |                    2 |       7267 |                  2222 |              215.475 |
+| Inventory   |     24 |                    2 |      22132 |                 10805 |               63.461 |
+| Inspect     |      7 |                    4 |       4709 |                  1561 |               14.992 |
+| **Total**   | **61** |                **9** |  **61425** |             **26644** |          **502.437** |
 
 52 successful tool calls; nine deliberate typed tool failures; separately one
 malformed-ID protocol error. The nine server launches produced 73 total RPCs
@@ -281,19 +283,19 @@ Local command totals do not include comprehension or establish productivity.
 
 ## Acceptance traceability and regression evidence
 
-| Registration | New observed evidence / unchanged regression support | Result |
-| --- | --- | --- |
-| A | Clean detached clone; isolated venv/FTS5; real setup/config; existing config atomic suite | Pass within source-execution scope |
-| B | Nine PIDs/EOF exits; idle configured refusal, direct-module preview, isolated reload marker | Pass with mandatory launcher/restart rule |
-| C | Exact seven declarations; all tools used; IDs/errors/response guard; request-ID/adapter/freshness suites | Pass within existing protocol bounds |
-| D | Actual A/B commits, three sessions, exact state, stale refusal, explicit lineage/new checkpoint | Pass |
-| E | Four misses/exact repeat, inventory discovery/filter/cursor mutation, native bound assertion | Pass; literal limitations retained |
-| F | Unchanged preview, exact active removal, preserved copy/config/source, explicit empty setup/new write | Pass in stopped/checkpointed scope |
-| G | Above negative table; 22 unchanged owner-reset and 23 inspection regressions | Pass; refusal is expected safe behavior |
-| H | Three ordinary commands recover same decisions without memory | Pass; no memory-benefit claim |
-| I | Complete RPC/command receipts and exact bytes/times; missing human/inference costs explicit | Pass for observable scope |
-| J | Consolidated operator guide, reviewed against source and observed workflow | Pass; no live-client claim |
-| K | Unchanged suites, hashes, manifests, integrity, registration and structural checks | Pass |
+| Registration | New observed evidence / unchanged regression support                                                     | Result                                    |
+| ------------ | -------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| A            | Clean detached clone; isolated venv/FTS5; real setup/config; existing config atomic suite                | Pass within source-execution scope        |
+| B            | Nine PIDs/EOF exits; idle configured refusal, direct-module preview, isolated reload marker              | Pass with mandatory launcher/restart rule |
+| C            | Exact seven declarations; all tools used; IDs/errors/response guard; request-ID/adapter/freshness suites | Pass within existing protocol bounds      |
+| D            | Actual A/B commits, three sessions, exact state, stale refusal, explicit lineage/new checkpoint          | Pass                                      |
+| E            | Four misses/exact repeat, inventory discovery/filter/cursor mutation, native bound assertion             | Pass; literal limitations retained        |
+| F            | Unchanged preview, exact active removal, preserved copy/config/source, explicit empty setup/new write    | Pass in stopped/checkpointed scope        |
+| G            | Above negative table; 22 unchanged owner-reset and 23 inspection regressions                             | Pass; refusal is expected safe behavior   |
+| H            | Three ordinary commands recover same decisions without memory                                            | Pass; no memory-benefit claim             |
+| I            | Complete RPC/command receipts and exact bytes/times; missing human/inference costs explicit              | Pass for observable scope                 |
+| J            | Consolidated operator guide, reviewed against source and observed workflow                               | Pass; no live-client claim                |
+| K            | Unchanged suites, hashes, manifests, integrity, registration and structural checks                       | Pass                                      |
 
 Commands were executed from the repository root unless the captured argv/cwd
 states otherwise. Private helpers/receipts are under `.local/p4i-20261203/`:
@@ -314,16 +316,16 @@ python3 .local/p4i-20261203/check_docs.py > .local/p4i-20261203/docs-check.json
 git diff --check
 ```
 
-| Run | Exact observed result |
-| --- | --- |
-| Initial full suite | 438 passed, 26.012 s; zero failures/errors/skips; network audit attempts 0 |
-| Registered integration | 54 assertions pass; 61 tool calls / 9 owned processes; first attempt |
-| Adapter/STDIO suite | 180 passed, 11.095 s; zero failures/errors/skips |
-| Final full suite | 438 passed, 25.437 s; zero failures/errors/skips; network audit attempts 0 |
-| Historical registration/rescoring | Exit 0, output byte-identical to P4H |
-| Private historical manifests | 1266 entries across 11 completion manifests verified |
-| Preservation | All original source/tests unchanged; original DB/config and pre-existing P4G diff match |
-| Compilation/docs/whitespace | Compilation and diff checks exit 0; 78 local links resolve, fences balanced, nine shell blocks parse without execution |
+| Run                               | Exact observed result                                                                                                  |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Initial full suite                | 438 passed, 26.012 s; zero failures/errors/skips; network audit attempts 0                                             |
+| Registered integration            | 54 assertions pass; 61 tool calls / 9 owned processes; first attempt                                                   |
+| Adapter/STDIO suite               | 180 passed, 11.095 s; zero failures/errors/skips                                                                       |
+| Final full suite                  | 438 passed, 25.437 s; zero failures/errors/skips; network audit attempts 0                                             |
+| Historical registration/rescoring | Exit 0, output byte-identical to P4H                                                                                   |
+| Private historical manifests      | 1266 entries across 11 completion manifests verified                                                                   |
+| Preservation                      | All original source/tests unchanged; original DB/config and pre-existing P4G diff match                                |
+| Compilation/docs/whitespace       | Compilation and diff checks exit 0; 78 local links resolve, fences balanced, nine shell blocks parse without execution |
 
 No new tests were added; the ignored integration helper is assessment evidence,
 not a production feature or extension of the 438-test count. Subprocess
@@ -364,19 +366,19 @@ private receipts. No publication is implied by a local documentation commit.
 
 ## Conditions, limitations and precise next authorization
 
-| Issue | Classification / required treatment |
-| --- | --- |
-| No alpha launch authorization | Launch blocker: separate approval must name operator, disposable/sanitized project and narrow purpose; no model spending implied |
-| Original running process has older shape | Launch blocker **for that process**: do not use it as current P4F–H evidence; authorized owner must stop/restart/verify before any such use |
-| Correct source launcher, process ownership and quiescence | Mandatory alpha restriction; source commit/argv launch record, seven-tool/scope checks and deliberate EOF/client shutdown |
-| Trusted local macOS/POSIX, one OS user, ordinary Git roots | Mandatory alpha restriction; no shared host, hostile filesystem or unsupported-platform assurance |
-| Source/sensitivity review and notebook maintenance | Mandatory alpha restriction; active/null/matching assertions never certify truth; manually supersede explicit revisions |
-| Reset restricted to stopped checkpointed single-project stores | Mandatory alpha restriction; no recovery bypass, raw sidecar cleanup, original-store reset or automated agent reset |
-| Retained copies, uncooperative readers and final path races | Nonblocking only within trusted/disposable scope; no secure erasure or universal concurrency/crash guarantee |
-| Sparse pages, opaque labels, literal search, byte/work ceilings | Nonblocking documented limitations; stop/review on failure, do not infer completeness |
-| Partial schema expression, typed generic errors, no runtime revision field | Nonblocking documented limitations with operator guide and reviewed launch record; no unverified process identity |
-| No selective deletion/export/automatic retention | Nonblocking for disposable/sanitized scope; unsuitable if such controls are required |
-| Human burden, authentic usefulness, inference economics | Separate future research questions; NOT_MEASURED / INSUFFICIENT EVIDENCE, no automatic campaign |
+| Issue                                                                      | Classification / required treatment                                                                                                         |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| No alpha launch authorization                                              | Launch blocker: separate approval must name operator, disposable/sanitized project and narrow purpose; no model spending implied            |
+| Original running process has older shape                                   | Launch blocker **for that process**: do not use it as current P4F–H evidence; authorized owner must stop/restart/verify before any such use |
+| Correct source launcher, process ownership and quiescence                  | Mandatory alpha restriction; source commit/argv launch record, seven-tool/scope checks and deliberate EOF/client shutdown                   |
+| Trusted local macOS/POSIX, one OS user, ordinary Git roots                 | Mandatory alpha restriction; no shared host, hostile filesystem or unsupported-platform assurance                                           |
+| Source/sensitivity review and notebook maintenance                         | Mandatory alpha restriction; active/null/matching assertions never certify truth; manually supersede explicit revisions                     |
+| Reset restricted to stopped checkpointed single-project stores             | Mandatory alpha restriction; no recovery bypass, raw sidecar cleanup, original-store reset or automated agent reset                         |
+| Retained copies, uncooperative readers and final path races                | Nonblocking only within trusted/disposable scope; no secure erasure or universal concurrency/crash guarantee                                |
+| Sparse pages, opaque labels, literal search, byte/work ceilings            | Nonblocking documented limitations; stop/review on failure, do not infer completeness                                                       |
+| Partial schema expression, typed generic errors, no runtime revision field | Nonblocking documented limitations with operator guide and reviewed launch record; no unverified process identity                           |
+| No selective deletion/export/automatic retention                           | Nonblocking for disposable/sanitized scope; unsuitable if such controls are required                                                        |
+| Human burden, authentic usefulness, inference economics                    | Separate future research questions; NOT_MEASURED / INSUFFICIENT EVIDENCE, no automatic campaign                                             |
 
 P4E recommendation 1 is satisfied individually by P4F and here across writes,
 search, continuation and inspection. Recommendation 2 is satisfied by P4G and

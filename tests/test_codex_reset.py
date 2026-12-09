@@ -1,5 +1,6 @@
 """Owner reset acceptance: destructive actions are confined to disposable stores."""
 import json
+from contextlib import closing
 import os
 from pathlib import Path
 import sqlite3
@@ -96,7 +97,7 @@ class OwnerResetTests(unittest.TestCase):
         self.assertEqual(result['remaining'], [])
         self.assertTrue(self.adapter.path.parent.is_dir())
         for p, content in original.items(): self.assertEqual(p.read_bytes(), content)
-        with sqlite3.connect(backup) as db:
+        with closing(sqlite3.connect(backup)) as db:
             self.assertEqual(db.execute('SELECT count(*) FROM records').fetchone(), (1,))
             self.assertEqual(db.execute('SELECT count(*) FROM checkpoints').fetchone(), (1,))
 

@@ -1,5 +1,6 @@
 """Synthetic functional integration tests, not evidence of scientific advantage."""
 import io
+from contextlib import closing
 import json
 import os
 from pathlib import Path
@@ -224,7 +225,7 @@ class CodexAdapterTests(unittest.TestCase):
     def test_status_checks_integrity_and_provenance_corruption(self):
         self.call('memory_record', record())
         self.assertEqual(self.call('memory_status', {})['health'], 'checked')
-        with sqlite3.connect(self.a.path) as s: s.execute("UPDATE events SET payload='tampered'")
+        with closing(sqlite3.connect(self.a.path)) as s, s: s.execute("UPDATE events SET payload='tampered'")
         client = Client(self.root)
         try: self.assertTrue(client.rpc('tools/call', {'name': 'memory_search', 'arguments': {'query': 'retry'}})['result']['isError'])
         finally: client.close()

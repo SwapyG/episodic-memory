@@ -12,13 +12,13 @@ Read AGENTS, README, [P4E](P4E_MEMORY_USABILITY_GATE.md), [P4F](P4F_MEMORY_FRESH
 
 Exactly five versioned paths change:
 
-| Path | Change |
-| --- | --- |
-| [Adapter](../src/episodic_memory_codex/__init__.py) | Register/dispatch the two read-only tools; select the read-only view; apply their total response budgets through existing guards |
-| [Read view](../src/episodic_memory_codex/inspection.py) | Adapter-local schema-3 reader, bounded keyset inventory, cursor validation and exact record/provenance inspection |
-| [Regression tests](../tests/test_codex_inspection.py) | 23 new disposable-store and public STDIO tests |
-| [README](../README.md) | Current status, usage and limitations |
-| This report | Contract, design, evidence and stopping decision |
+| Path                                                    | Change                                                                                                                           |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| [Adapter](../src/episodic_memory_codex/__init__.py)     | Register/dispatch the two read-only tools; select the read-only view; apply their total response budgets through existing guards |
+| [Read view](../src/episodic_memory_codex/inspection.py) | Adapter-local schema-3 reader, bounded keyset inventory, cursor validation and exact record/provenance inspection                |
+| [Regression tests](../tests/test_codex_inspection.py)   | 23 new disposable-store and public STDIO tests                                                                                   |
+| [README](../README.md)                                  | Current status, usage and limitations                                                                                            |
+| This report                                             | Contract, design, evidence and stopping decision                                                                                 |
 
 No existing test, core runtime file, database schema/index, transport implementation, registration or historical report was modified. No original record, source event, supersession or administrative checkpoint was added. The phase's explicit preservation requirement overrides generic task-end checkpoint guidance.
 
@@ -38,14 +38,14 @@ Rejected alternatives include interpreting empty search as inventory, indexing I
 
 Both tools are registered with `readOnlyHint=true`, take JSON objects and reject additional properties. No argument chooses a project, database path or source to fetch. The selected project remains the adapter's hash-derived namespace and project-local database. Input validation is enforced by the adapter, not merely advertised in discovery.
 
-| Tool / field | Type and limits | Default / meaning |
-| --- | --- | --- |
-| `memory_inventory.state` | `all`, `active`, `provisional`, or `superseded` | `all`; exact lifecycle selection, not truth or revision eligibility |
-| `memory_inventory.limit` | Exact integer 1–50; booleans rejected | 50; number of candidate records examined before filtering, excluding one lookahead |
-| `memory_inventory.order` | Only `record_id_asc` | Binary ascending record-ID order |
-| `memory_inventory.cursor` | Canonical JSON **string**, at most 1,024 UTF-8 bytes | Omit initially; explicit null is invalid |
-| `memory_inspect.record_id` | Required native ASCII identifier, 1–128 characters, `[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}` | Exact lookup; no query parsing or prefix matching |
-| Both `.byte_budget` | Exact integer 1,024–131,072; booleans rejected | 131,072; entire serialized tool-data response, including P4F scope |
+| Tool / field               | Type and limits                                                                         | Default / meaning                                                                  |
+| -------------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `memory_inventory.state`   | `all`, `active`, `provisional`, or `superseded`                                         | `all`; exact lifecycle selection, not truth or revision eligibility                |
+| `memory_inventory.limit`   | Exact integer 1–50; booleans rejected                                                   | 50; number of candidate records examined before filtering, excluding one lookahead |
+| `memory_inventory.order`   | Only `record_id_asc`                                                                    | Binary ascending record-ID order                                                   |
+| `memory_inventory.cursor`  | Canonical JSON **string**, at most 1,024 UTF-8 bytes                                    | Omit initially; explicit null is invalid                                           |
+| `memory_inspect.record_id` | Required native ASCII identifier, 1–128 characters, `[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}` | Exact lookup; no query parsing or prefix matching                                  |
+| Both `.byte_budget`        | Exact integer 1,024–131,072; booleans rejected                                          | 131,072; entire serialized tool-data response, including P4F scope                 |
 
 Inspection intentionally accepts the native 128-character ID ceiling so every inventory ID can be inspected. Existing MCP write/history-ID limits remain 80 bytes. `byte_budget` is a maximum, not a promise that a requested record fits. Smaller budgets can yield `BudgetExceeded`.
 
@@ -55,14 +55,14 @@ Both responses retain `data_role=untrusted_historical_data`, the scoped `project
 
 Inventory additionally returns exactly:
 
-| Field | Meaning |
-| --- | --- |
-| `state`, `order`, `limit` | Effective selection parameters |
-| `scanned_count` | Candidate records in this page's window, at most `limit`, excluding lookahead |
-| `records` | Zero to 50 metadata objects, each containing only `record_id`, `kind`, `polarity`, `state`, `repository_fingerprint` |
-| `next_cursor` | Continuation string, or null when this page's range is exhausted |
-| `exhausted` | Boolean: no later candidate record was visible in this page's snapshot |
-| `consistency` | Fixed `per_page_snapshot_not_cross_page` |
+| Field                     | Meaning                                                                                                              |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `state`, `order`, `limit` | Effective selection parameters                                                                                       |
+| `scanned_count`           | Candidate records in this page's window, at most `limit`, excluding lookahead                                        |
+| `records`                 | Zero to 50 metadata objects, each containing only `record_id`, `kind`, `polarity`, `state`, `repository_fingerprint` |
+| `next_cursor`             | Continuation string, or null when this page's range is exhausted                                                     |
+| `exhausted`               | Boolean: no later candidate record was visible in this page's snapshot                                               |
+| `consistency`             | Fixed `per_page_snapshot_not_cross_page`                                                                             |
 
 No record body, source payload, recursive lineage or total inventory count is returned by inventory. Metadata itself can be sensitive and is checked by the existing response guard.
 
@@ -108,13 +108,13 @@ The isolated workflow created **56 synthetic records**, including active, provis
 
 The following are individual local STDIO round trips, measured with `perf_counter_ns`, not estimates of general performance or a model campaign:
 
-| Operation | Returned records | Tool-data UTF-8 bytes | P4F scope increment | Cursor bytes | Elapsed ms |
-| --- | --- | ---: | ---: | ---: | ---: |
-| First inventory page | 50 metadata | 10,810 | 4,777 | 162 | 10.589 |
-| Second inventory page | 6 metadata | 1,920 | 950 | 0 (null) | 1.098 |
-| Inspect superseded `decision-v1` | 1 body | 1,310 | 528 | — | 0.956 |
-| Inspect active `decision-v2` | 1 body | 1,302 | 524 | — | 0.879 |
-| Inspect provisional `r000` | 1 body | 1,255 | 522 | — | 0.858 |
+| Operation                        | Returned records | Tool-data UTF-8 bytes | P4F scope increment | Cursor bytes | Elapsed ms |
+| -------------------------------- | ---------------- | --------------------: | ------------------: | -----------: | ---------: |
+| First inventory page             | 50 metadata      |                10,810 |               4,777 |          162 |     10.589 |
+| Second inventory page            | 6 metadata       |                 1,920 |                 950 |     0 (null) |      1.098 |
+| Inspect superseded `decision-v1` | 1 body           |                 1,310 |                 528 |            — |      0.956 |
+| Inspect active `decision-v2`     | 1 body           |                 1,302 |                 524 |            — |      0.879 |
+| Inspect provisional `r000`       | 1 body           |                 1,255 |                 522 |            — |      0.858 |
 
 Counts use the adapter's canonical UTF-8 encoding; the outer JSON-RPC/content wrapper is additional. Scope increment is the difference with that outer tool-data field removed, including its key and punctuation. The first measured call includes cold-path work; cache/startup effects were not separately measured. No token, inference, formation-cost saving, economic benefit, representative latency distribution or large-scale result is inferred.
 
@@ -129,7 +129,23 @@ SEARCH records USING INDEX sqlite_autoindex_records_1 (project_id=? AND record_i
 Representative inventory excerpt (envelope and remaining rows omitted):
 
 ```json
-{"state":"all","order":"record_id_asc","limit":50,"scanned_count":50,"records":[{"record_id":"decision-v1","kind":"requirement","polarity":"unknown","state":"superseded","repository_fingerprint":null}],"exhausted":false,"consistency":"per_page_snapshot_not_cross_page"}
+{
+  "state": "all",
+  "order": "record_id_asc",
+  "limit": 50,
+  "scanned_count": 50,
+  "records": [
+    {
+      "record_id": "decision-v1",
+      "kind": "requirement",
+      "polarity": "unknown",
+      "state": "superseded",
+      "repository_fingerprint": null
+    }
+  ],
+  "exhausted": false,
+  "consistency": "per_page_snapshot_not_cross_page"
+}
 ```
 
 The actual `next_cursor` must be copied unchanged from the full response, with the same state/order. Inspection of `decision-v1` returned `Do not exceed 10 ms.`, `superseded_by=decision-v2`, and opaque label `synthetic:requirement-A:界`; `decision-v2` retained the explicit 20 ms replacement. Neither assertion was promoted or certified true. These are synthetic software fixtures, not new research episodes.
@@ -138,23 +154,23 @@ The actual `next_cursor` must be copied unchanged from the full response, with t
 
 All methods below belong to `InspectionTests` in [test_codex_inspection.py](../tests/test_codex_inspection.py). Existing tests were neither changed nor weakened.
 
-| Category | New test methods / observed coverage |
-| --- | --- |
-| A: empty | `test_empty_inventory_is_explicit_exhausted_and_read_only`; empty rows, null continuation, no logical change |
-| B: discovery | `test_single_discovery_has_only_metadata_and_no_fts_dependency`; ID absent from body is discovered without FTS |
-| C: pages | `test_multiple_pages_have_binary_order_no_duplicates_and_exact_exhaustion`; 57 records, uppercase/lowercase tie behavior, 50+7, repeat determinism |
-| D: validation | `test_page_size_and_response_budget_validation`; page sizes 1/50, 0/negative/51/bool/float/null/unknown fields and invalid budgets |
-| E: lifecycle | `test_lifecycle_filters_and_empty_filtered_pages_continue`; all three states, all-state mode, empty pages with continuation |
-| F: isolation | `test_foreign_records_cursors_and_exact_ids_fail_closed`; no foreign contents, wrong-project cursor rejected, preserved typed lookup errors |
-| G: cursor | `test_cursor_malformed_oversized_noncanonical_and_unsupported`; Unicode/byte bounds, malformed and duplicate JSON, version, anchor, filter/order errors. `test_valid_cursor_is_a_position_not_authenticated_history` documents unsigned editing |
-| H: concurrent changes | `test_insertions_between_pages_follow_keyset_not_cross_page_snapshot`; new earlier/later IDs and exhaustion timing. `test_supersession_between_pages_preserves_anchor_and_observed_states`; valid changed-state anchor, later successor |
-| I / J: inspection | `test_exact_inspection_provenance_original_text_and_one_hop_lineage`; original wording/labels and direct predecessor/successor. `test_native_multiple_source_labels_are_opaque_and_bounded`; native source labels, no payload fetch. `test_native_identifier_boundary_is_discoverable_and_inspectable`; valid 128-character ID and invalid boundaries |
-| K / N: fingerprints and eligibility | `test_null_match_mismatch_provisional_do_not_claim_revision_or_truth`; no HEAD read, no revision comparison invented, null/matching/mismatched/provisional records inspectable, ordinary search unchanged |
-| L: bytes | `test_exact_utf8_total_response_budgets_include_scope`; Unicode text/fingerprint, exact total fit and one-byte-less failure, total cap. `test_actual_total_ceiling_rejects_large_native_provenance_without_truncation`; 65,536-byte body plus 100 labels rejects above 131,072, database unchanged |
-| Privacy | `test_sensitive_content_and_metadata_remain_guarded`; native body/fingerprint/source-label protections |
-| M / N: read-only/invariance | `test_complete_workflow_leaves_database_config_and_search_unchanged`; full dump includes records, events, supersessions and checkpoint generation, config preserved, ranked and empty search unchanged. `test_read_view_rejects_writes_and_missing_database_creation`; independent query-only/URI enforcement |
-| O: public STDIO | `test_stdio_discovery_schema_errors_recovery_and_fresh_process_cursor`; seven-tool discovery, read-only/input-schema declarations, payload-free errors and continued session, correlation IDs through the existing client, cursor reuse/inspection after process restart |
-| Compatibility/work bounds | `test_schema_one_is_not_upgraded_by_inventory_or_inspection`; original bytes preserved. `test_sql_work_budget_fails_closed`; zero admission, initialization interruption and post-open interruption. `test_inventory_query_plan_uses_existing_project_id_record_id_index`; indexed range/no temporary sort |
+| Category                            | New test methods / observed coverage                                                                                                                                                                                                                                                                                                                  |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A: empty                            | `test_empty_inventory_is_explicit_exhausted_and_read_only`; empty rows, null continuation, no logical change                                                                                                                                                                                                                                          |
+| B: discovery                        | `test_single_discovery_has_only_metadata_and_no_fts_dependency`; ID absent from body is discovered without FTS                                                                                                                                                                                                                                        |
+| C: pages                            | `test_multiple_pages_have_binary_order_no_duplicates_and_exact_exhaustion`; 57 records, uppercase/lowercase tie behavior, 50+7, repeat determinism                                                                                                                                                                                                    |
+| D: validation                       | `test_page_size_and_response_budget_validation`; page sizes 1/50, 0/negative/51/bool/float/null/unknown fields and invalid budgets                                                                                                                                                                                                                    |
+| E: lifecycle                        | `test_lifecycle_filters_and_empty_filtered_pages_continue`; all three states, all-state mode, empty pages with continuation                                                                                                                                                                                                                           |
+| F: isolation                        | `test_foreign_records_cursors_and_exact_ids_fail_closed`; no foreign contents, wrong-project cursor rejected, preserved typed lookup errors                                                                                                                                                                                                           |
+| G: cursor                           | `test_cursor_malformed_oversized_noncanonical_and_unsupported`; Unicode/byte bounds, malformed and duplicate JSON, version, anchor, filter/order errors. `test_valid_cursor_is_a_position_not_authenticated_history` documents unsigned editing                                                                                                       |
+| H: concurrent changes               | `test_insertions_between_pages_follow_keyset_not_cross_page_snapshot`; new earlier/later IDs and exhaustion timing. `test_supersession_between_pages_preserves_anchor_and_observed_states`; valid changed-state anchor, later successor                                                                                                               |
+| I / J: inspection                   | `test_exact_inspection_provenance_original_text_and_one_hop_lineage`; original wording/labels and direct predecessor/successor. `test_native_multiple_source_labels_are_opaque_and_bounded`; native source labels, no payload fetch. `test_native_identifier_boundary_is_discoverable_and_inspectable`; valid 128-character ID and invalid boundaries |
+| K / N: fingerprints and eligibility | `test_null_match_mismatch_provisional_do_not_claim_revision_or_truth`; no HEAD read, no revision comparison invented, null/matching/mismatched/provisional records inspectable, ordinary search unchanged                                                                                                                                             |
+| L: bytes                            | `test_exact_utf8_total_response_budgets_include_scope`; Unicode text/fingerprint, exact total fit and one-byte-less failure, total cap. `test_actual_total_ceiling_rejects_large_native_provenance_without_truncation`; 65,536-byte body plus 100 labels rejects above 131,072, database unchanged                                                    |
+| Privacy                             | `test_sensitive_content_and_metadata_remain_guarded`; native body/fingerprint/source-label protections                                                                                                                                                                                                                                                |
+| M / N: read-only/invariance         | `test_complete_workflow_leaves_database_config_and_search_unchanged`; full dump includes records, events, supersessions and checkpoint generation, config preserved, ranked and empty search unchanged. `test_read_view_rejects_writes_and_missing_database_creation`; independent query-only/URI enforcement                                         |
+| O: public STDIO                     | `test_stdio_discovery_schema_errors_recovery_and_fresh_process_cursor`; seven-tool discovery, read-only/input-schema declarations, payload-free errors and continued session, correlation IDs through the existing client, cursor reuse/inspection after process restart                                                                              |
+| Compatibility/work bounds           | `test_schema_one_is_not_upgraded_by_inventory_or_inspection`; original bytes preserved. `test_sql_work_budget_fails_closed`; zero admission, initialization interruption and post-open interruption. `test_inventory_query_plan_uses_existing_project_id_record_id_index`; indexed range/no temporary sort                                            |
 
 The unchanged suites retain P4F metadata tests, context/ranking contracts, checkpoint compatibility, request-ID validation/recovery, transaction/storage failures and historical harness coverage. Schema-2/pristine rejection also follows the reused exact schema-3 validator; the new dedicated old-schema byte-preservation test uses schema 1, not a newly tested platform/version matrix.
 
@@ -179,18 +195,18 @@ python3 .local/p4g-20261202/check_docs.py > .local/p4g-20261202/docs-check.json
 git diff --check
 ```
 
-| Run | Observed result |
-| --- | --- |
-| Baseline | 393 passed, 23.325 s; zero failures/errors/skips/network audit attempts |
-| Red before implementation | 23 tests, 22 errors, 1 pass, 1.181 s; new tools/read view absent. The one negative guard test could pass on unknown-tool rejection and was not considered implementation evidence |
-| First implementation | 22 pass, 1 failure, 1.340 s: an injected zero SQL-work allowance did not fire the 1,000-instruction callback on a tiny operation |
-| Resolution | Explicit zero-budget admission rejection; additional probes establish positive-budget initialization and later-read interruption. No existing test or error convention weakened |
-| Final targeted | 23 passed, 1.345 s; zero failures/errors/skips |
-| Adapter / public STDIO suite | 158 passed, 9.577 s; zero failures/errors/skips |
-| Full offline suite | **416 passed**, 23.558 s; zero failures/errors/skips; `Network audit attempts: 0` |
-| Public workflow | 56 distinct IDs across 50+6 pages; three exact inspections; provenance/lineage/scope correct; database/config/search unchanged |
-| Historical preservation | Verifier exit 0; output matches P4E/P4F results; 1,192 private manifest entries match |
-| Final static checks | Compilation/whitespace checks exit 0; 71 local links resolve, fences balanced; AST comparison preserves the P4F scope helper and all five original tool declarations; all 23 new test methods are named in this report |
+| Run                          | Observed result                                                                                                                                                                                                        |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Baseline                     | 393 passed, 23.325 s; zero failures/errors/skips/network audit attempts                                                                                                                                                |
+| Red before implementation    | 23 tests, 22 errors, 1 pass, 1.181 s; new tools/read view absent. The one negative guard test could pass on unknown-tool rejection and was not considered implementation evidence                                      |
+| First implementation         | 22 pass, 1 failure, 1.340 s: an injected zero SQL-work allowance did not fire the 1,000-instruction callback on a tiny operation                                                                                       |
+| Resolution                   | Explicit zero-budget admission rejection; additional probes establish positive-budget initialization and later-read interruption. No existing test or error convention weakened                                        |
+| Final targeted               | 23 passed, 1.345 s; zero failures/errors/skips                                                                                                                                                                         |
+| Adapter / public STDIO suite | 158 passed, 9.577 s; zero failures/errors/skips                                                                                                                                                                        |
+| Full offline suite           | **416 passed**, 23.558 s; zero failures/errors/skips; `Network audit attempts: 0`                                                                                                                                      |
+| Public workflow              | 56 distinct IDs across 50+6 pages; three exact inspections; provenance/lineage/scope correct; database/config/search unchanged                                                                                         |
+| Historical preservation      | Verifier exit 0; output matches P4E/P4F results; 1,192 private manifest entries match                                                                                                                                  |
+| Final static checks          | Compilation/whitespace checks exit 0; 71 local links resolve, fences balanced; AST comparison preserves the P4F scope helper and all five original tool declarations; all 23 new test methods are named in this report |
 
 Syntax, documentation links, whitespace and exact scoped-diff checks are included in final completion evidence. The final commit SHA is reported after committing; it cannot be embedded in its own contents.
 
@@ -198,16 +214,16 @@ Syntax, documentation links, whitespace and exact scoped-diff checks are include
 
 All original 35 files under `tests/` retain their baseline hashes. All original tracked paths outside README and the adapter entry module remain unchanged, including frozen core code, transport and historical reports. Relevant private manifests verify: P4A 42, P4B-PREP 27, P4B-CONFIG-ATOMIC 21, P4C qualification 12, P4C predispatch 505, P4C-V2 508, P4D 16, P4E 21, P4F 40 (**1,192 entries**). The original local screenshot-demo and other ignored evidence were not modified by this phase.
 
-| Artifact | Reverified result |
-| --- | --- |
-| P2A registration | `1f1ad46fb8dbf3a4277876e7a53e6a9003c9585d8ed7c72c4ca6e25db0722a33` |
-| P2B campaign | `3f821c4811d3ab2ab6c25ec0a403a8b6ddfbf2c2e517a4962f72ba9f37df4055` |
-| Both P2B runs | `4eaed21a76c473a338421b994ec96882420c378e5e76b14f97a0cb6f162e3359`; each 128 rows, 5 verified files, independent rescore true, 256 timing samples |
-| P2D-O | `623c5a427eac6cdb4116cac57b64e56abc2acd8559ce3385da609a49afedf96b`; both stored four-case smokes verify; agent success remains NOT_MEASURED |
-| P2D-W | Three pilots; `e3f4495765baa85c6dde6070e77a828caf75cb8e0e1ff9242ae16ca762ff379d` |
-| P2E-0 | `p2e0-1`, `94091ebc328d03d5eae6fdbdc67303eef25925e9e232eeadda4b9746e614bfb9` |
-| P4D transport | `fe3ef143ab3dd878df36834a86e744d76fe9c02da1748392086b7cdae4a6b634` |
-| Frozen P4C v2 oracle | `c4474a2cb7600b5e4cd4bd82378b526594916db2154b88a7de46d6059520a6b7` |
+| Artifact             | Reverified result                                                                                                                                 |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P2A registration     | `1f1ad46fb8dbf3a4277876e7a53e6a9003c9585d8ed7c72c4ca6e25db0722a33`                                                                                |
+| P2B campaign         | `3f821c4811d3ab2ab6c25ec0a403a8b6ddfbf2c2e517a4962f72ba9f37df4055`                                                                                |
+| Both P2B runs        | `4eaed21a76c473a338421b994ec96882420c378e5e76b14f97a0cb6f162e3359`; each 128 rows, 5 verified files, independent rescore true, 256 timing samples |
+| P2D-O                | `623c5a427eac6cdb4116cac57b64e56abc2acd8559ce3385da609a49afedf96b`; both stored four-case smokes verify; agent success remains NOT_MEASURED       |
+| P2D-W                | Three pilots; `e3f4495765baa85c6dde6070e77a828caf75cb8e0e1ff9242ae16ca762ff379d`                                                                  |
+| P2E-0                | `p2e0-1`, `94091ebc328d03d5eae6fdbdc67303eef25925e9e232eeadda4b9746e614bfb9`                                                                      |
+| P4D transport        | `fe3ef143ab3dd878df36834a86e744d76fe9c02da1748392086b7cdae4a6b634`                                                                                |
+| Frozen P4C v2 oracle | `c4474a2cb7600b5e4cd4bd82378b526594916db2154b88a7de46d6059520a6b7`                                                                                |
 
 Original `.codex/config.toml` is byte-identical, SHA-256 **`484928a85885f5b0910a4fbe4aae53795823375406279734270720a321cca1c1`**. Original schema-3 database retains **10 records: 3 active, 7 superseded**, integrity `ok`, zero foreign-key violations, and the identical full logical-dump SHA-256 **`37d6ce422319c315e0774e7f6ff9f655b4867bb5e56be0b64f2e4560edab24d3`**. No new demonstration or inventory/inspection workflow was run against it. Required task-start status/search were read-only use of the existing server; that server still exposed pre-P4F response shapes. Fresh local STDIO subprocesses loaded the new implementation for verification.
 
